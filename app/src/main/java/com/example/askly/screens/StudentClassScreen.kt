@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Inventory2
@@ -129,19 +128,6 @@ fun StudentClassScreen (
                         Icon(
                             imageVector = Icons.Outlined.Inventory2,
                             contentDescription = "Archive",
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-
-                        },
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CheckBox,
-                            contentDescription = "Select",
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(22.dp)
                         )
@@ -339,7 +325,7 @@ fun StudentClassScreen (
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             ),
                             onClick = { },
-                            contentPadding = PaddingValues(vertical = 0.dp, horizontal = 20.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = 2.dp
                             )
@@ -355,6 +341,35 @@ fun StudentClassScreen (
                                 text = "Newest",
                                 style = LocalAsklyTypography.current.captionMedium,
                             )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.2f
+                                )
+                            ),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            onClick = { },
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 2.dp
+                            )
+                        ) {
+                            Text(
+                                text = "Select",
+                                style = LocalAsklyTypography.current.captionMedium,
+                            )
+//                            Icon(
+//                                imageVector = Icons.Outlined.SelectAll,
+//                                contentDescription = "Select",
+//                                tint = MaterialTheme.colorScheme.onBackground,
+//                                modifier = Modifier.size(18.dp)
+//                            )
                         }
                     }
                 }
