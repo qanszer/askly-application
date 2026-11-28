@@ -41,7 +41,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -164,7 +163,7 @@ fun StudentDashboardScreen (
                     Button(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surface,
-                            contentColor = Color.Black
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         border = BorderStroke(1.dp,
                             MaterialTheme.colorScheme.outline.copy(

@@ -108,8 +108,9 @@ fun CustomSegmentedSwitch(
                 ) {
                     Text(
                         text = text,
-                        color = if (isSelected) Color.Black else Color.Gray,
-                        fontSize = 14.sp
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalAsklyTypography.current.captionMedium,
                     )
                 }
             }
