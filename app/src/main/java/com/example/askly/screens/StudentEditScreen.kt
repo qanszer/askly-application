@@ -1,5 +1,6 @@
 package com.example.askly.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,8 +17,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,13 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +74,13 @@ fun StudentEditScreen(
             isLoaded = true
         }
     }
+    val maxCharacters = 250
+
+    // circle for letters left
+    val remaining = maxCharacters - question.length
+    val progress = question.length / maxCharacters.toFloat()
+
+    val originalText = questionData?.questionText ?: ""
 
     Column(
         modifier = Modifier
@@ -116,17 +129,15 @@ fun StudentEditScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Asked 1m ago",
+                    text = "Mobile Development",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    style = LocalAsklyTypography.current.label,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Edit question",
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = LocalAsklyTypography.current.pageTitle,
                 )
             }
 
@@ -138,8 +149,7 @@ fun StudentEditScreen(
                 verticalArrangement = Arrangement.Top,
             ) {
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
                     border = BorderStroke(
                         1.dp,
@@ -150,9 +160,47 @@ fun StudentEditScreen(
                     Column(
                         modifier = Modifier.padding(8.dp)
                     ) {
+                        Row (
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 10.dp, top = 8.dp, end = 10.dp)
+                        ) {
+                            Row{
+                                Icon(
+                                    imageVector = Icons.Outlined.VisibilityOff,
+                                    contentDescription = "Anonymous",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text (
+                                    "Posting anonymously",
+                                    style = LocalAsklyTypography.current.caption,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Row {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowUpward,
+                                    contentDescription = "Upvote",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "0 upvotes",
+                                    style = LocalAsklyTypography.current.caption,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         TextField(
                             value = question,
-                            onValueChange = { question = it },
+                            { newValue ->
+                                if (newValue.length <= maxCharacters) { question = newValue }
+                            },
                             maxLines = 4,
                             singleLine = false,
                             colors = TextFieldDefaults.colors(
@@ -165,32 +213,110 @@ fun StudentEditScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 150.dp),
-                            textStyle = TextStyle(fontSize = 18.sp)
+                            textStyle = LocalAsklyTypography.current.inputLarge,
                         )
                         Row(
                             modifier = Modifier
-                                .padding(start = 14.dp, bottom = 8.dp)
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Start,
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CircularProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = if (remaining <= 20) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    trackColor = MaterialTheme.colorScheme.primary.copy(
+                                        alpha = 0.2f),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = remaining.toString() + " letters left",
+                                    style = LocalAsklyTypography.current.caption,
+                                    color = if (remaining <= 20) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Row {
+                                CompositionLocalProvider(
+                                    LocalMinimumInteractiveComponentEnforcement
+                                            provides false
+                                ) {
+                                    IconButton(
+                                        onClick = {
+                                            asklyViewModel.deleteQuestion(id)
+                                        },
+                                        modifier = Modifier.size(24.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Delete,
+                                            contentDescription = "Delete",
+                                            tint = MaterialTheme.colorScheme
+                                                .onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(18.dp))
+                AnimatedVisibility(visible = isLoaded && question != originalText) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(bottom = 6.dp)
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
+                        ) {
                             Text(
-                                text = "0 upvotes",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "ORIGINAL",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = LocalAsklyTypography.current.caption,
+                                letterSpacing = 1.5.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = originalText,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = LocalAsklyTypography.current.footnote,
                             )
                         }
                     }
                 }
-                Text(
-                    text = "You can edit at anytime. Edits stay anonymous " +
-                            "and keep their upvotes",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 14.dp, horizontal = 24.dp),
-                    fontSize = 14.sp
-                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    modifier = Modifier.padding(vertical = 14.dp, horizontal = 14.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = "Guideline",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "You can edit at anytime. Edits stay anonymous " +
+                                "and keep their upvotes.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalAsklyTypography.current.caption,
+                    )
+                }
             }
 
-            // Bottom Bar
+            // Bottom buttons
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -212,13 +338,15 @@ fun StudentEditScreen(
                 ) {
                     Text(
                         text = "Cancel",
-                        fontSize = 18.sp,
+                        style = LocalAsklyTypography.current.label,
                         modifier = Modifier.padding(6.dp)
                     )
                 }
                 Button(
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
+                        containerColor = if (isLoaded && question != originalText)
+                                MaterialTheme.colorScheme.secondary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
                         contentColor = MaterialTheme.colorScheme.onSecondary
                     ),
                     modifier = Modifier.weight(1.6f),
@@ -232,7 +360,7 @@ fun StudentEditScreen(
                 ) {
                     Text(
                         text = "Save changes",
-                        fontSize = 18.sp,
+                        style = LocalAsklyTypography.current.label,
                         modifier = Modifier.padding(6.dp)
                     )
                 }

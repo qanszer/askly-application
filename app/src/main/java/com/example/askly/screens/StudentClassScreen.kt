@@ -364,12 +364,6 @@ fun StudentClassScreen (
                                 text = "Select",
                                 style = LocalAsklyTypography.current.captionMedium,
                             )
-//                            Icon(
-//                                imageVector = Icons.Outlined.SelectAll,
-//                                contentDescription = "Select",
-//                                tint = MaterialTheme.colorScheme.onBackground,
-//                                modifier = Modifier.size(18.dp)
-//                            )
                         }
                     }
                 }

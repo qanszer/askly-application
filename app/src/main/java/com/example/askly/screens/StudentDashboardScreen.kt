@@ -188,7 +188,7 @@ fun StudentDashboardScreen (
                         )
                     }
                     Text(
-                        text = "1 Total",
+                        text = "2 Classrooms",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = LocalAsklyTypography.current.secondary,
                     )
