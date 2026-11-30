@@ -1,7 +1,10 @@
 package com.example.askly.screens
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,10 +14,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.outlined.ScreenSearchDesktop
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,6 +31,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,6 +39,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("RememberInComposition")
@@ -50,9 +58,14 @@ import com.example.askly.ui.theme.AsklyDimensions
 fun JoinClassroomScreen (navController: NavController) {
     val dimensions = AsklyDimensions.current
     val context = LocalContext.current;
+
+    // join code
     val codeLength = 4
     val codeValues = remember { mutableStateListOf(*Array(codeLength) { "" }) }
     val focusRequesters = List(codeLength) { FocusRequester() }
+
+    // progress bar
+    val filledCount = codeValues.count { it.isNotEmpty() }
 
     Column(
         modifier = Modifier
@@ -107,13 +120,11 @@ fun JoinClassroomScreen (navController: NavController) {
                 Text(
                     text = "Student",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    style = LocalAsklyTypography.current.label,
                 )
                 Text(
                     text = "Join a classroom",
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = LocalAsklyTypography.current.screenTitle,
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -128,7 +139,7 @@ fun JoinClassroomScreen (navController: NavController) {
                 Text(
                     text = "Enter the 4-letter code your professor is showing.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 15.sp
+                    style = LocalAsklyTypography.current.footnote,
                 )
                 Row(
                     modifier = Modifier
@@ -172,6 +183,90 @@ fun JoinClassroomScreen (navController: NavController) {
                         )
                     }
                 }
+                Row(
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .padding(horizontal = 6.dp)
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        // progress bar
+                        for (i in 0 until codeLength) {
+                            Box(
+                                modifier = Modifier
+                                    .width(14.dp)
+                                    .height(3.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(
+                                        if (i < filledCount)
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                            alpha = 0.6f
+                                        )
+                                    )
+                            )
+                        }
+                    }
+                    Text(
+                        text = "$filledCount/$codeLength",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalAsklyTypography.current.caption
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.2f)
+                    ),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 1.dp
+                ) {
+                    Row(
+                        Modifier.padding(18.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = RoundedCornerShape(10.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.ScreenSearchDesktop,
+                                contentDescription = "Class",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(18.dp))
+                        Column(
+                        ) {
+                            Text(
+                                text = "Where do I find it?",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = LocalAsklyTypography.current.label
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = "Your professor shares it on screen or aloud. " +
+                                        "Codes are four letters with no numbers.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = LocalAsklyTypography.current.caption
+                            )
+                        }
+                    }
+
+                }
             }
 
             // Bottom Bar
@@ -179,14 +274,14 @@ fun JoinClassroomScreen (navController: NavController) {
                 modifier = Modifier
                     .fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 onClick = { navController.navigate("professorDashboard") }
             ) {
                 Text(
                     text = "Join classroom",
-                    fontSize = 18.sp,
+                    style = LocalAsklyTypography.current.label,
                     modifier = Modifier.padding(8.dp)
                 )
             }

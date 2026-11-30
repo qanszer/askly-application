@@ -51,7 +51,7 @@ fun QuestionMarkIcon(modifier: Modifier = Modifier, fontSize: TextUnit = 18.sp) 
 @Composable
 fun ClassroomIcon(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier
+        modifier = Modifier
             .size(50.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
