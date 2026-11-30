@@ -66,7 +66,7 @@ fun ProfessorDashboardScreen (
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Column(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -128,7 +128,6 @@ fun ProfessorDashboardScreen (
             }
         }
 
-        // Content Area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
@@ -152,6 +151,8 @@ fun ProfessorDashboardScreen (
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Content area
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -164,7 +165,7 @@ fun ProfessorDashboardScreen (
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // Sort Button
+                    // sort button
                     Button(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surface,
@@ -280,7 +281,7 @@ fun ProfessorDashboardScreen (
                 }
             }
 
-            // Bottom Bar
+            // Bottom area
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(

@@ -11,26 +11,31 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.InfoRow
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QuestionMarkIcon
 
@@ -44,7 +49,7 @@ fun SignInScreen (navController: NavController) {
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Row(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -67,36 +72,26 @@ fun SignInScreen (navController: NavController) {
             }
         }
 
-        // Content Area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
+            // Content area
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .padding(top = 160.dp),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .weight(1f),
+                verticalArrangement = Arrangement.Center,
             ) {
                 QuestionMarkIcon(
                     modifier = Modifier.size(80.dp),
                     fontSize = 55.sp
                 )
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "Sign up to create",
+                    text = "Sign in to create a classroom",
                     style = LocalAsklyTypography.current.signInTitle,
                     letterSpacing = (-0.8).sp,
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = "a classroom",
-                    style = LocalAsklyTypography.current.signInTitle,
-                    letterSpacing = (-0.8).sp,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
@@ -105,10 +100,35 @@ fun SignInScreen (navController: NavController) {
                             "questions.",
                     style = LocalAsklyTypography.current.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
                 )
+                Spacer(modifier = Modifier.height(30.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
+                    ),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 1.dp
+                ) {
+                    Column {
+                        InfoRow(Icons.Outlined.VisibilityOff, "Students stay fully anonymous")
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        InfoRow(Icons.Outlined.Person, "We only read your name and email")
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        InfoRow(Icons.Outlined.Groups, "Joining a class never needs login")
+                    }
+                }
             }
-            Spacer(modifier = Modifier.height(54.dp))
+
+            // Bottom area
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
@@ -128,9 +148,11 @@ fun SignInScreen (navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 border = BorderStroke(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                        alpha = 0.6f
-                    )
+                    color = MaterialTheme.colorScheme.outline
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 1.dp,
+                    pressedElevation = 2.dp
                 ),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -140,7 +162,7 @@ fun SignInScreen (navController: NavController) {
             ) {
                 Text(
                     text = "Log in with account",
-                    fontSize = 18.sp,
+                    style = LocalAsklyTypography.current.bodyMedium,
                     modifier = Modifier.padding(6.dp)
                 )
             }

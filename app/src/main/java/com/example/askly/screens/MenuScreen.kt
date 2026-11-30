@@ -47,7 +47,7 @@ fun MenuScreen(
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -73,7 +73,7 @@ fun MenuScreen(
             )
         }
 
-        // Content Area
+        // Content area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
@@ -141,9 +141,11 @@ fun MenuScreen(
                 modifier = Modifier.fillMaxWidth(),
                 border = BorderStroke(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                        alpha = 0.6f
-                    )
+                    color = MaterialTheme.colorScheme.outline
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 1.dp,
+                    pressedElevation = 2.dp
                 ),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -151,7 +153,7 @@ fun MenuScreen(
                 ),
                 onClick = {
                     if (viewModel.isLogin()) {
-                        navController.navigate("professorDashboard")
+                        navController.navigate("signIn")
                     } else {
                         navController.navigate("signIn")
                     }

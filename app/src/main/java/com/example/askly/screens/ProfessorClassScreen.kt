@@ -64,7 +64,7 @@ fun ProfessorClassScreen (
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Column(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -129,7 +129,7 @@ fun ProfessorClassScreen (
             }
         }
 
-        // Content Area
+        // Content area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {

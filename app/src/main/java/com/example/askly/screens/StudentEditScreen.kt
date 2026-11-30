@@ -87,7 +87,7 @@ fun StudentEditScreen(
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Column(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -120,7 +120,6 @@ fun StudentEditScreen(
             }
         }
 
-        // Content Area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
@@ -141,6 +140,7 @@ fun StudentEditScreen(
                 )
             }
 
+            // Content area
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -316,7 +316,7 @@ fun StudentEditScreen(
                 }
             }
 
-            // Bottom buttons
+            // Bottom area
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

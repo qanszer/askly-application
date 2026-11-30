@@ -72,7 +72,7 @@ fun JoinClassroomScreen (navController: NavController) {
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Row(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -109,7 +109,6 @@ fun JoinClassroomScreen (navController: NavController) {
             }
         }
 
-        // Content Area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
@@ -128,6 +127,8 @@ fun JoinClassroomScreen (navController: NavController) {
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
+
+            // Content area
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -269,7 +270,7 @@ fun JoinClassroomScreen (navController: NavController) {
                 }
             }
 
-            // Bottom Bar
+            // Bottom area
             Button(
                 modifier = Modifier
                     .fillMaxWidth(),

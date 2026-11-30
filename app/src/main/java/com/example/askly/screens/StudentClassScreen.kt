@@ -85,7 +85,7 @@ fun StudentClassScreen (
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Column(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -153,7 +153,7 @@ fun StudentClassScreen (
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
-            // Content Area
+            // Content area
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.Center
@@ -177,7 +177,8 @@ fun StudentClassScreen (
                 verticalArrangement = Arrangement.Top,
             ) {
                 Spacer(modifier = Modifier.height(20.dp))
-                // Typing card
+
+                // typing card
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
@@ -383,7 +384,7 @@ fun StudentClassScreen (
                             mutableStateOf(questionList.questionText)
                         }
 
-                        // Question cards
+                        // question cards
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(24.dp),
@@ -400,7 +401,7 @@ fun StudentClassScreen (
                                     .height(IntrinsicSize.Min)
                                     .padding(18.dp),
                             ) {
-                                // Upvote button
+                                // upvote button
                                 Button (
                                     onClick = { },
                                     modifier = Modifier.defaultMinSize(
