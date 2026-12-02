@@ -109,9 +109,7 @@ fun ProfessorDashboardScreen (
                         )
                     }
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("settings") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(

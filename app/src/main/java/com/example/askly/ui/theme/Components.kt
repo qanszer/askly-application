@@ -73,6 +73,30 @@ fun ClassroomIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun SettingsIcon(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    description: String? = null
+) {
+    Box(
+        modifier = modifier
+            .size(50.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(10.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(28.dp)
+        )
+    }
+}
+
+@Composable
 fun LetterIcon(modifier: Modifier = Modifier, text: String) {
     Box(
         modifier = modifier
@@ -136,6 +160,54 @@ fun CustomSegmentedSwitch(
                         color = if (isSelected) MaterialTheme.colorScheme.onSurface
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = LocalAsklyTypography.current.captionMedium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CustomChoiceSwitch(
+    modifier: Modifier = Modifier,
+    items: List<String> = listOf("Light", "Dark", "System"),
+    selectedIndex: Int,
+    onItemSelected: (Int) -> Unit
+) {
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(6.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEachIndexed { index, text ->
+                val isSelected = selectedIndex == index
+
+                Box(
+                    modifier = Modifier
+                        .wrapContentWidth()
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.surface
+                            else Color.Transparent
+                        )
+                        .padding(horizontal = 18.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { onItemSelected(index) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = text,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalAsklyTypography.current.captionMedium
                     )
                 }
             }

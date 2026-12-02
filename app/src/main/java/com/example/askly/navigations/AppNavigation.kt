@@ -24,6 +24,7 @@ import com.example.askly.screens.MenuScreen
 import com.example.askly.screens.ProfessorClassScreen
 import com.example.askly.screens.ProfessorDashboardScreen
 import com.example.askly.screens.RegisterScreen
+import com.example.askly.screens.SettingsScreen
 import com.example.askly.screens.SignInScreen
 import com.example.askly.screens.SplashScreen
 import com.example.askly.screens.StudentClassScreen
@@ -66,6 +67,10 @@ fun AppNavigation () {
         }
         composable("menu") {
             MenuScreen(navrouting, authViewModel)
+        }
+
+        composable("settings") {
+            SettingsScreen(navrouting, asklyViewModel)
         }
 
 //      Student Screens
