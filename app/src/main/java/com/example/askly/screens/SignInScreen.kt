@@ -135,7 +135,7 @@ fun SignInScreen (navController: NavController) {
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary
                 ),
-                onClick = { navController.navigate("login") }
+                onClick = { navController.navigate("professorDashboard") }
             ) {
                 Text(
                     text = "Continue with Google",

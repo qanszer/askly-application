@@ -55,7 +55,7 @@ fun QuestionMarkIcon(modifier: Modifier = Modifier, fontSize: TextUnit = 18.sp) 
 @Composable
 fun ClassroomIcon(modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(50.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -73,9 +73,9 @@ fun ClassroomIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LetterIcon(letter: String) {
+fun LetterIcon(modifier: Modifier = Modifier, text: String) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .width(50.dp)
             .height(65.dp)
             .background(
@@ -86,7 +86,7 @@ fun LetterIcon(letter: String) {
     ) {
 
         Text(
-            text = letter,
+            text = text,
             color = MaterialTheme.colorScheme.onPrimary,
             style = LocalAsklyTypography.current.pageTitle,
         )

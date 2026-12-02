@@ -65,7 +65,7 @@ fun ProfessorClassScreen (
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter { !it.isDeleted }
 
-    val context = LocalContext.current;
+    val context = LocalContext.current
     val dimensions = AsklyDimensions.current
 
     var selectedIndex by remember { mutableStateOf(0) }
@@ -86,8 +86,7 @@ fun ProfessorClassScreen (
             verticalArrangement = Arrangement.Center
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -180,6 +179,12 @@ fun ProfessorClassScreen (
                         contentColor = MaterialTheme.colorScheme.onSecondary,
                     ),
                     shape = RoundedCornerShape(24.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = 0.2f)
+                    ),
                 ) {
                     Row(
                         modifier = Modifier
@@ -198,13 +203,13 @@ fun ProfessorClassScreen (
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Row {
-                                LetterIcon("A")
+                                LetterIcon(text = "A")
                                 Spacer(modifier = Modifier.width(6.dp))
-                                LetterIcon("S")
+                                LetterIcon(text = "S")
                                 Spacer(modifier = Modifier.width(6.dp))
-                                LetterIcon("D")
+                                LetterIcon(text = "D")
                                 Spacer(modifier = Modifier.width(6.dp))
-                                LetterIcon("F")
+                                LetterIcon(text = "F")
                             }
                         }
                         Button (
