@@ -1,8 +1,6 @@
 package com.example.askly.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -307,12 +305,6 @@ fun CreateClassroomScreen (
                         containerColor = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    modifier = Modifier.clickable (
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        navController.navigate("studentClass")
-                    },
                     shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp,
                         MaterialTheme.colorScheme.outline.copy(
