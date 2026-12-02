@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
@@ -38,7 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
-import com.example.askly.ui.theme.CustomChoiceSwitch
+import com.example.askly.ui.theme.CustomChoiceSwitch2
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.SettingsIcon
 
@@ -51,7 +53,8 @@ fun SettingsScreen (
     val context = LocalContext.current
     val dimensions = AsklyDimensions.current
 
-    var selectedIndex by remember { mutableStateOf(0) }
+    var selectedIndexTheme by remember { mutableStateOf(0) }
+    var selectedIndexText by remember { mutableStateOf(1) }
 
     Column(
         modifier = Modifier
@@ -115,7 +118,7 @@ fun SettingsScreen (
             ) {
                 Text(
                     text = "APPEARANCE",
-                    style = LocalAsklyTypography.current.eyebrow,
+                    style = LocalAsklyTypography.current.micro,
                     letterSpacing = 2.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -136,26 +139,102 @@ fun SettingsScreen (
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
-                        modifier = Modifier.padding(24.dp)
+                        modifier = Modifier
+                            .padding(18.dp)
+                            .fillMaxWidth(),
                     ) {
-                        Row(
+                        Row (
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SettingsIcon(icon = Icons.Outlined.WbSunny, description = "Theme")
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = "Theme",
+                                style = LocalAsklyTypography.current.footnote,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(14.dp))
+                        CustomChoiceSwitch2(
+                            selectedIndex = selectedIndexTheme,
+                            onItemSelected = { selectedIndexTheme = it },
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Row (
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row {
-                                SettingsIcon(icon = Icons.Outlined.WbSunny, description = "Theme")
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SettingsIcon(icon = Icons.Outlined.Title, description = "Text size")
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = "Theme",
+                                    text = "Text size",
+                                    style = LocalAsklyTypography.current.footnote,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.Bottom,
+                            ) {
+                                Text(
+                                    text = "A",
+                                    style = LocalAsklyTypography.current.caption,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Text(
+                                    text = "A",
+                                    style = LocalAsklyTypography.current.body,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Text(
+                                    text = "A",
+                                    style = LocalAsklyTypography.current.fontPreview,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(14.dp))
+                        CustomChoiceSwitch2(
+                            items = listOf("Small", "Default", "Large"),
+                            selectedIndex = selectedIndexText,
+                            onItemSelected = { selectedIndexText = it },
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Card (
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp,
+                                MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.2f
+                                )),
+                            elevation = CardDefaults.cardElevation(
+                                defaultElevation = 1.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp)
+                            ) {
+                                Text(
+                                    text = "This is a preview for the text size of the class" +
+                                            " questions to use for reference.",
                                     style = LocalAsklyTypography.current.secondary,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            CustomChoiceSwitch(
-                                items = listOf("All", "Own"),
-                                selectedIndex = selectedIndex,
-                                onItemSelected = { selectedIndex = it }
-                            )
+
                         }
                     }
                 }

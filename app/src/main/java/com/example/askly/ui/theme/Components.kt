@@ -80,7 +80,7 @@ fun SettingsIcon(
 ) {
     Box(
         modifier = modifier
-            .size(50.dp)
+            .size(34.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(10.dp)
@@ -91,7 +91,7 @@ fun SettingsIcon(
             imageVector = icon,
             contentDescription = description,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(18.dp)
         )
     }
 }
@@ -117,58 +117,9 @@ fun LetterIcon(modifier: Modifier = Modifier, text: String) {
     }
 }
 
+// Fit content width version
 @Composable
-fun CustomSegmentedSwitch(
-    items: List<String>,
-    selectedIndex: Int,
-    onItemSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(6.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items.forEachIndexed { index, text ->
-                val isSelected = selectedIndex == index
-
-                Box(
-                    modifier = Modifier
-                        .wrapContentWidth()
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.surface
-                            else Color.Transparent
-                        )
-                        .padding(horizontal = 18.dp)
-                        .clickable (
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            onItemSelected(index)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = text,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = LocalAsklyTypography.current.captionMedium,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CustomChoiceSwitch(
+fun CustomChoiceSwitch1(
     modifier: Modifier = Modifier,
     items: List<String> = listOf("Light", "Dark", "System"),
     selectedIndex: Int,
@@ -206,10 +157,55 @@ fun CustomChoiceSwitch(
                     Text(
                         text = text,
                         color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = LocalAsklyTypography.current.captionMedium
                     )
                 }
+            }
+        }
+    }
+}
+
+// Max width version
+@Composable
+fun CustomChoiceSwitch2(
+    modifier: Modifier = Modifier,
+    items: List<String> = listOf("System", "Light", "Dark"),
+    selectedIndex: Int,
+    onItemSelected: (Int) -> Unit
+) {
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEachIndexed { index, text ->
+            val isSelected = selectedIndex == index
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.surface
+                        else Color.Transparent
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onItemSelected(index) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = text,
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = LocalAsklyTypography.current.captionMedium
+                )
             }
         }
     }
