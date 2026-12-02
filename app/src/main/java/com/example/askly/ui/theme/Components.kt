@@ -73,6 +73,27 @@ fun ClassroomIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun LetterIcon(letter: String) {
+    Box(
+        modifier = Modifier
+            .width(50.dp)
+            .height(65.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceDim,
+                shape = RoundedCornerShape(14.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Text(
+            text = letter,
+            color = MaterialTheme.colorScheme.onPrimary,
+            style = LocalAsklyTypography.current.pageTitle,
+        )
+    }
+}
+
+@Composable
 fun CustomSegmentedSwitch(
     items: List<String>,
     selectedIndex: Int,

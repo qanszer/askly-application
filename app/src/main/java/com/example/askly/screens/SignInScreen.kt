@@ -161,7 +161,7 @@ fun SignInScreen (navController: NavController) {
                 onClick = { navController.navigate("login") }
             ) {
                 Text(
-                    text = "Log in with account",
+                    text = "Use a local account",
                     style = LocalAsklyTypography.current.bodyMedium,
                     modifier = Modifier.padding(6.dp)
                 )
