@@ -94,7 +94,7 @@ fun AppNavigation () {
             ProfessorDashboardScreen(navrouting, asklyViewModel)
         }
         composable("professorCreate") {
-            CreateClassroomScreen(navrouting)
+            CreateClassroomScreen(navrouting, asklyViewModel)
         }
         composable("professorClass") {
             ProfessorClassScreen(navrouting, asklyViewModel)

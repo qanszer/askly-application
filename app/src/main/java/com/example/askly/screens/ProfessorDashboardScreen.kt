@@ -43,13 +43,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.ClassroomIcon
+import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +64,7 @@ fun ProfessorDashboardScreen (
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Column(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -127,7 +126,6 @@ fun ProfessorDashboardScreen (
             }
         }
 
-        // Content Area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
@@ -140,17 +138,17 @@ fun ProfessorDashboardScreen (
                 Text(
                     text = "Prof. Sapit",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 15.sp
+                    style = LocalAsklyTypography.current.label,
                 )
                 Text(
                     text = "Classrooms",
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = LocalAsklyTypography.current.pageTitle,
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Content area
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -163,7 +161,7 @@ fun ProfessorDashboardScreen (
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // Sort Button
+                    // sort button
                     Button(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surface,
@@ -188,14 +186,13 @@ fun ProfessorDashboardScreen (
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Newest",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
+                            style = LocalAsklyTypography.current.captionMedium,
                         )
                     }
                     Text(
                         text = "2 classrooms",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 14.sp
+                        style = LocalAsklyTypography.current.secondary,
                     )
                 }
                 Spacer(modifier = Modifier.height(32.dp))
@@ -220,7 +217,7 @@ fun ProfessorDashboardScreen (
                             },
                             shape = RoundedCornerShape(22.dp),
                             border = BorderStroke(1.dp,
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                MaterialTheme.colorScheme.outline.copy(
                                     alpha = 0.2f
                                 )),
                             elevation = CardDefaults.cardElevation(
@@ -238,18 +235,17 @@ fun ProfessorDashboardScreen (
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     ClassroomIcon()
-                                    Spacer( modifier = Modifier.width(12.dp))
-                                    Column {
+                                    Spacer( modifier = Modifier.width(18.dp))
+                                    Column ( verticalArrangement = Arrangement.spacedBy(4.dp) ) {
                                         Text(
                                             text = classList.classroomName,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 16.sp,
+                                            style = LocalAsklyTypography.current.cardTitle,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = "Amado Sapit",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontSize = 13.sp
+                                            style = LocalAsklyTypography.current.footnote,
                                         )
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically
@@ -264,7 +260,7 @@ fun ProfessorDashboardScreen (
                                             Text(
                                                 text = "0 questions",
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontSize = 13.sp
+                                                style = LocalAsklyTypography.current.caption,
                                             )
                                         }
                                     }
@@ -281,7 +277,7 @@ fun ProfessorDashboardScreen (
                 }
             }
 
-            // Bottom Bar
+            // Bottom area
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
@@ -304,7 +300,7 @@ fun ProfessorDashboardScreen (
                     Spacer( modifier = Modifier.height(6.dp))
                     Text(
                         text = "New classroom",
-                        fontSize = 16.sp,
+                        style = LocalAsklyTypography.current.label,
                         modifier = Modifier.padding(8.dp)
                     )
                 }

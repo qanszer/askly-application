@@ -1,9 +1,14 @@
 package com.example.askly.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,20 +16,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,12 +48,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.LetterIcon
+import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,7 +65,7 @@ fun ProfessorClassScreen (
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter { !it.isDeleted }
 
-    val context = LocalContext.current;
+    val context = LocalContext.current
     val dimensions = AsklyDimensions.current
 
     var selectedIndex by remember { mutableStateOf(0) }
@@ -64,7 +78,7 @@ fun ProfessorClassScreen (
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Column(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -72,8 +86,7 @@ fun ProfessorClassScreen (
             verticalArrangement = Arrangement.Center
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -129,7 +142,7 @@ fun ProfessorClassScreen (
             }
         }
 
-        // Content Area
+        // Content area
         Column(
             modifier = Modifier.padding(horizontal = dimensions.screenPadding)
         ) {
@@ -143,16 +156,14 @@ fun ProfessorClassScreen (
                     Text(
                         text = "Mobile Development",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 15.sp
+                        style = LocalAsklyTypography.current.footnote,
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Questions",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = LocalAsklyTypography.current.pageTitle,
                 )
             }
 
@@ -168,48 +179,286 @@ fun ProfessorClassScreen (
                         contentColor = MaterialTheme.colorScheme.onSecondary,
                     ),
                     shape = RoundedCornerShape(24.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = 0.2f)
+                    ),
                 ) {
                     Row(
                         modifier = Modifier
-                            .padding(horizontal = 26.dp, vertical = 18.dp)
+                            .padding(horizontal = 20.dp, vertical = 18.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column (
+                            verticalArrangement = Arrangement.Center
+                        ) {
                             Text(
                                 text = "JOIN CODE",
-                                fontSize = 13.sp,
+                                style = LocalAsklyTypography.current.micro,
                                 letterSpacing = 3.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(
-                                text = "ASDF",
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontSize = 42.sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row {
+                                LetterIcon(text = "A")
+                                Spacer(modifier = Modifier.width(6.dp))
+                                LetterIcon(text = "S")
+                                Spacer(modifier = Modifier.width(6.dp))
+                                LetterIcon(text = "D")
+                                Spacer(modifier = Modifier.width(6.dp))
+                                LetterIcon(text = "F")
+                            }
                         }
-                        IconButton(
+                        Button (
                             onClick = {
 
                             },
-                            modifier = Modifier.size(52.dp),
-                            colors = IconButtonDefaults.iconButtonColors(
+                            modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 1.dp),
+                            shape = RoundedCornerShape(32.dp),
+                            contentPadding = PaddingValues(vertical = 12.dp, horizontal = 16.dp),
+                            colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceDim,
                                 contentColor = MaterialTheme.colorScheme.surface
-                            )
+                            ),
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Copy",
-                                tint = MaterialTheme.colorScheme.surface,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Row {
+                                Icon(
+                                    imageVector = Icons.Default.ContentCopy,
+                                    contentDescription = "Copy",
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Copy",
+                                    style = LocalAsklyTypography.current.captionMedium,
+                                )
+                            }
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(30.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Pending",
+                            style = LocalAsklyTypography.current.sectionTitle,
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "0",
+                            style = LocalAsklyTypography.current.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Row {
+                        Button(
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.2f
+                                )
+                            ),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            onClick = { },
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 2.dp
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.FilterList,
+                                contentDescription = "Sort",
+                                tint = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Newest",
+                                style = LocalAsklyTypography.current.captionMedium,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.2f
+                                )
+                            ),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            onClick = { },
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 2.dp
+                            )
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.DeleteOutline,
+                                    contentDescription = "Delete",
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Clear All",
+                                    style = LocalAsklyTypography.current.captionMedium,
+                                )
+                            }
+                        }
+                    }
+                }
+                LazyColumn(
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(filtered) { questionList ->
 
+                        var isEditing by remember(questionList.questionId) {
+                            mutableStateOf(false)
+                        }
+                        var editedText by remember(questionList.questionId) {
+                            mutableStateOf(questionList.questionText)
+                        }
+
+                        // question cards
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outline.copy(
+                                    alpha = 0.2f)
+                            ),
+                            color = MaterialTheme.colorScheme.surface,
+                            shadowElevation = 1.dp
+                        ) {
+                            Row(
+                                Modifier
+                                    .height(IntrinsicSize.Min)
+                                    .padding(18.dp),
+                            ) {
+                                // upvote button
+                                Button (
+                                    onClick = { },
+                                    modifier = Modifier.defaultMinSize(
+                                        minWidth = 1.dp, minHeight = 1.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(
+                                        vertical = 12.dp, horizontal = 14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme
+                                            .surfaceVariant,
+                                        contentColor = MaterialTheme.colorScheme
+                                            .onSurfaceVariant
+                                    ),
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.ArrowUpward,
+                                            contentDescription = "Upvote",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.height(2.dp))
+                                        Text(
+                                            text = "0",
+                                            style = LocalAsklyTypography.current.count,
+                                        )
+                                    }
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                    verticalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = questionList.questionText,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start =  16.dp, bottom = 16.dp),
+                                        style = LocalAsklyTypography.current.secondary,
+                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(start = 16.dp)
+                                            .fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.Bottom
+                                    ) {
+                                        Row (
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.primary,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                            ) {
+                                                Text(
+                                                    text = "You",
+                                                    style = LocalAsklyTypography.current.caption,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 8.dp, vertical = 2.dp
+                                                    ),
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = "just now",
+                                                style = LocalAsklyTypography.current.caption,
+                                                color  = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        CompositionLocalProvider(
+                                            LocalMinimumInteractiveComponentEnforcement
+                                                    provides false
+                                        ) {
+                                            IconButton(
+                                                onClick = {
+                                                    asklyViewModel.deleteQuestion(
+                                                        questionList.questionId
+                                                    )
+                                                },
+                                                modifier = Modifier.size(24.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Delete,
+                                                    contentDescription = "Delete",
+                                                    tint = MaterialTheme.colorScheme
+                                                        .onSurfaceVariant,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
             Spacer(modifier = Modifier.height(20.dp))
         }

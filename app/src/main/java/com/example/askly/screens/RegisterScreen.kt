@@ -59,7 +59,7 @@ fun RegisterScreen(
             .fillMaxSize()
             .systemBarsPadding()
     ) {
-        // Custom Top Bar
+        // Custom top bar
         Row(
             modifier = Modifier
                 .padding(horizontal = 10.dp)
@@ -82,7 +82,7 @@ fun RegisterScreen(
             }
         }
 
-        // Content Area
+        // Content area
         Column(
             modifier = Modifier
                 .fillMaxWidth()
