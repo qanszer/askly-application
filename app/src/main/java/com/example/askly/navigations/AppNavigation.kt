@@ -17,15 +17,16 @@ import com.example.askly.data.repository.AsklyRepository
 import com.example.askly.data.repository.AuthRepository
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.data.viewmodel.AuthViewModel
-import com.example.askly.screens.ArchiveScreen
 import com.example.askly.screens.CreateClassroomScreen
 import com.example.askly.screens.JoinClassroomScreen
 import com.example.askly.screens.MenuScreen
+import com.example.askly.screens.ProfessorArchiveScreen
 import com.example.askly.screens.ProfessorClassScreen
 import com.example.askly.screens.ProfessorDashboardScreen
 import com.example.askly.screens.SettingsScreen
 import com.example.askly.screens.SignInScreen
 import com.example.askly.screens.SplashScreen
+import com.example.askly.screens.StudentArchiveScreen
 import com.example.askly.screens.StudentClassScreen
 import com.example.askly.screens.StudentDashboardScreen
 import com.example.askly.screens.StudentEditScreen
@@ -65,9 +66,6 @@ fun AppNavigation () {
         composable("settings") {
             SettingsScreen(navrouting, asklyViewModel, authViewModel)
         }
-        composable("archive") {
-            ArchiveScreen(navrouting, asklyViewModel)
-        }
 
 //      Student Screens
         composable("studentDashboard") {
@@ -86,6 +84,9 @@ fun AppNavigation () {
 
             StudentEditScreen(id, navrouting, asklyViewModel)
         }
+        composable("studentArchive") {
+            StudentArchiveScreen(navrouting, asklyViewModel)
+        }
 
 //      Professor Screens
         composable("signIn") {
@@ -99,6 +100,9 @@ fun AppNavigation () {
         }
         composable("professorClass") {
             ProfessorClassScreen(navrouting, asklyViewModel)
+        }
+        composable("professorArchive") {
+            ProfessorArchiveScreen(navrouting, asklyViewModel)
         }
     }
 }

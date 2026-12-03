@@ -57,7 +57,7 @@ import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArchiveScreen (
+fun ProfessorArchiveScreen (
     navController: NavController,
     asklyViewModel: AsklyViewModel
 ) {
