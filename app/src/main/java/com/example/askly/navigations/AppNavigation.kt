@@ -17,6 +17,7 @@ import com.example.askly.data.repository.AsklyRepository
 import com.example.askly.data.repository.AuthRepository
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.data.viewmodel.AuthViewModel
+import com.example.askly.screens.ArchiveScreen
 import com.example.askly.screens.CreateClassroomScreen
 import com.example.askly.screens.JoinClassroomScreen
 import com.example.askly.screens.LoginScreen
@@ -71,6 +72,9 @@ fun AppNavigation () {
 
         composable("settings") {
             SettingsScreen(navrouting, asklyViewModel)
+        }
+        composable("archive") {
+            ArchiveScreen(navrouting, asklyViewModel)
         }
 
 //      Student Screens

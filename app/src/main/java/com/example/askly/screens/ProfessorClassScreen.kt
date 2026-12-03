@@ -112,9 +112,7 @@ fun ProfessorClassScreen (
                     horizontalArrangement = Arrangement.Center
                 ) {
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("archive") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -125,9 +123,7 @@ fun ProfessorClassScreen (
                         )
                     }
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("settings") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -329,17 +325,11 @@ fun ProfessorClassScreen (
                     modifier = Modifier
                         .padding(top = 16.dp)
                         .fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(filtered) { questionList ->
-
-                        var isEditing by remember(questionList.questionId) {
-                            mutableStateOf(false)
-                        }
-                        var editedText by remember(questionList.questionId) {
-                            mutableStateOf(questionList.questionText)
-                        }
 
                         // question cards
                         Surface(

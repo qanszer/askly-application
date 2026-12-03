@@ -120,9 +120,7 @@ fun StudentClassScreen (
                     horizontalArrangement = Arrangement.Center
                 ) {
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("archive") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -133,9 +131,7 @@ fun StudentClassScreen (
                         )
                     }
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("settings") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -370,6 +366,7 @@ fun StudentClassScreen (
                     modifier = Modifier
                         .padding(top = 16.dp)
                         .fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -522,7 +519,6 @@ fun StudentClassScreen (
                                     }
                                 }
                             }
-
                         }
                     }
                 }
