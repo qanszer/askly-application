@@ -1,5 +1,6 @@
 package com.example.askly.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,19 +34,31 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
 import androidx.navigation.NavController
+import com.example.askly.R
 import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.EmailAccountSheet
 import com.example.askly.ui.theme.InfoRow
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QuestionMarkIcon
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +68,51 @@ fun SignInScreen (
 ) {
     val dimensions = AsklyDimensions.current
     var showSheet by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isLoading by remember { mutableStateOf(false) }
+
+    val webClientId = stringResource(R.string.default_web_client_id)
+    val onGoogleClick: () -> Unit = {
+        scope.launch {
+            isLoading = true
+            try {
+                val credentialManager = CredentialManager.create(context)
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(
+                        GetSignInWithGoogleOption.Builder(webClientId).build()
+                    )
+                    .build()
+
+                val response = credentialManager.getCredential(context, request)
+                val credential = response.credential
+
+                if (credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                    authViewModel.googleLogin(idToken) { success, message ->
+                        isLoading = false
+                        if (success) {
+                            navController.navigate("professorDashboard")
+                        } else {
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                } else {
+                    isLoading = false
+                    Toast.makeText(context, "Unsupported credential", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: GetCredentialException) {
+                isLoading = false
+                Toast.makeText(context, e.message ?: "Google sign in failed", Toast.LENGTH_LONG).show()
+            } catch (e: GoogleIdTokenParsingException) {
+                isLoading = false
+                Toast.makeText(context, "Invalid Google token", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -143,17 +202,26 @@ fun SignInScreen (
             // Bottom area
             Button(
                 modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary
                 ),
-                onClick = { navController.navigate("professorDashboard") }
+                onClick = onGoogleClick
             ) {
-                Text(
-                    text = "Continue with Google",
-                    style = LocalAsklyTypography.current.bodyMedium,
-                    modifier = Modifier.padding(6.dp)
-                )
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.padding(6.dp).size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onSecondary
+                    )
+                } else {
+                    Text(
+                        text = "Continue with Google",
+                        style = LocalAsklyTypography.current.bodyMedium,
+                        modifier = Modifier.padding(6.dp)
+                    )
+                }
             }
             Spacer( modifier = Modifier.height(8.dp))
             Button(

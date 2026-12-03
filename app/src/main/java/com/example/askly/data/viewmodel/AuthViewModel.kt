@@ -39,4 +39,17 @@ class AuthViewModel (
     fun getLoginUser(): String? {
         return repository.getLoginUser()
     }
+
+    fun getLoginUsername(): String? {
+        return repository.getLoginUsername()
+    }
+
+    fun googleLogin(
+        idToken: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        repository.googleLoginFunc(idToken) { success, result ->
+            onResult(success, result)
+        }
+    }
 }

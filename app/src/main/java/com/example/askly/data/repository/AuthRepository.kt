@@ -1,6 +1,7 @@
 package com.example.askly.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 
 class AuthRepository () {
@@ -50,7 +51,26 @@ class AuthRepository () {
         return auth.currentUser?.email
     }
 
+    fun getLoginUsername() : String? {
+        return auth.currentUser?.displayName
+    }
+
     fun isLogin() : Boolean {
         return auth.currentUser != null
+    }
+
+    fun googleLoginFunc(
+        idToken: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        auth.signInWithCredential(credential)
+            .addOnCompleteListener { result ->
+                if (result.isSuccessful) {
+                    onResult(true, "Login successful")
+                } else {
+                    onResult(false, result.exception?.message ?: "Google login failed")
+                }
+            }
     }
 }

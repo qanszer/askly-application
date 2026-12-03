@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -84,6 +85,7 @@ fun SettingsScreen (
 
     var isLoggedIn by remember { mutableStateOf(authViewModel.isLogin()) }
     var userEmail by remember { mutableStateOf(authViewModel.getLoginUser()) }
+    var userDisplayName by remember { mutableStateOf(authViewModel.getLoginUsername()) }
 
     Column(
         modifier = Modifier
@@ -575,22 +577,27 @@ fun SettingsScreen (
                             ) {
                                 SettingsIcon(
                                     icon = Icons.Outlined.Person,
-                                    description = "Account"
+                                    description = "Account",
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
                                     Text(
-                                        text = if (isLoggedIn) (userEmail ?: "Signed in")
+                                        text = if (isLoggedIn) (userDisplayName ?: "Signed in")
                                             else "Not signed in",
                                         style = LocalAsklyTypography.current.footnote,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        overflow = TextOverflow.Ellipsis,
+                                        maxLines = 1
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = if (isLoggedIn) "Signed in as professor"
+                                        text = if (isLoggedIn) (userEmail ?:
+                                                "Only needed to create classrooms")
                                             else "Only needed to create classrooms",
                                         style = LocalAsklyTypography.current.caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        overflow = TextOverflow.Ellipsis,
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -612,7 +619,9 @@ fun SettingsScreen (
                                     }
                                 },
                                 contentPadding = PaddingValues(horizontal = 16.dp),
-                                modifier = Modifier.height(36.dp)
+                                modifier = Modifier
+                                    .height(36.dp)
+//                                    .align(Alignment.CenterHorizontally)
                             ) {
                                 Text(
                                     text = if (isLoggedIn) "Log out" else "Sign in",
@@ -620,6 +629,8 @@ fun SettingsScreen (
                                 )
                             }
                         }
+//                        Spacer(modifier = Modifier.height(16.dp))
+
                     }
                 }
                 Spacer( modifier = Modifier.height(52.dp))
