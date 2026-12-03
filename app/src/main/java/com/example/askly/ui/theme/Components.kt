@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +75,30 @@ fun ClassroomIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun SettingsIcon(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    description: String? = null
+) {
+    Box(
+        modifier = modifier
+            .size(34.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(10.dp)
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+@Composable
 fun LetterIcon(modifier: Modifier = Modifier, text: String) {
     Box(
         modifier = modifier
@@ -93,12 +119,13 @@ fun LetterIcon(modifier: Modifier = Modifier, text: String) {
     }
 }
 
+// Fit content width version
 @Composable
-fun CustomSegmentedSwitch(
+fun CustomChoiceSwitch1(
+    modifier: Modifier = Modifier,
     items: List<String>,
     selectedIndex: Int,
-    onItemSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    onItemSelected: (Int) -> Unit
 ) {
     Box(
         modifier = modifier
@@ -123,23 +150,104 @@ fun CustomSegmentedSwitch(
                             else Color.Transparent
                         )
                         .padding(horizontal = 18.dp)
-                        .clickable (
+                        .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
-                        ) {
-                            onItemSelected(index)
-                        },
+                        ) { onItemSelected(index) },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = text,
                         color = if (isSelected) MaterialTheme.colorScheme.onSurface
                             else MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = LocalAsklyTypography.current.captionMedium,
+                        style = LocalAsklyTypography.current.captionMedium
                     )
                 }
             }
         }
+    }
+}
+
+// Max width version
+@Composable
+fun CustomChoiceSwitch2(
+    modifier: Modifier = Modifier,
+    items: List<String>,
+    selectedIndex: Int,
+    onItemSelected: (Int) -> Unit
+) {
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEachIndexed { index, text ->
+            val isSelected = selectedIndex == index
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.surface
+                        else Color.Transparent
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onItemSelected(index) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = text,
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = LocalAsklyTypography.current.captionMedium
+                )
+            }
+        }
+    }
+}
+
+// No label version
+@Composable
+fun CustomChoiceSwitch3(
+    modifier: Modifier = Modifier,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val trackWidth = 52.dp
+    val trackHeight = 30.dp
+    val gap = 4.dp
+    val thumbSize = trackHeight - gap * 2
+
+    val thumbOffset = if (checked) trackWidth - thumbSize - gap * 2 else 0.dp
+    val trackColor = if (checked) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.surfaceVariant
+
+    Box(
+        modifier = modifier
+            .width(trackWidth)
+            .height(trackHeight)
+            .clip(CircleShape)
+            .background(trackColor)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { onCheckedChange(!checked) }
+            .padding(gap)
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset)
+                .size(thumbSize)
+                .shadow(1.dp, CircleShape)
+                .background(MaterialTheme.colorScheme.surface, CircleShape)
+        )
     }
 }
 

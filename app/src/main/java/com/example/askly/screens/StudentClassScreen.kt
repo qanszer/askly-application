@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
-import com.example.askly.ui.theme.CustomSegmentedSwitch
+import com.example.askly.ui.theme.CustomChoiceSwitch1
 import com.example.askly.ui.theme.LocalAsklyTypography
 
 
@@ -304,12 +304,10 @@ fun StudentClassScreen (
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    CustomSegmentedSwitch(
+                    CustomChoiceSwitch1(
                         items = listOf("All", "Own"),
                         selectedIndex = selectedIndex,
-                        onItemSelected = { index ->
-                            selectedIndex = index
-                        }
+                        onItemSelected = { selectedIndex = it }
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
