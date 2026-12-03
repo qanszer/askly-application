@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,10 +24,13 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ScreenSearchDesktop
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,10 +75,10 @@ fun SettingsScreen (
     var selectedIndexSort by remember { mutableStateOf(1) }
 
     var selectedIndexSingle by remember { mutableStateOf(false) }
-    var selectedIndexMultiple by remember { mutableStateOf(false) }
-    var selectedIndexClassrooms by remember { mutableStateOf(false) }
+    var selectedIndexMultiple by remember { mutableStateOf(true) }
+    var selectedIndexClassrooms by remember { mutableStateOf(true) }
 
-    var count by remember { mutableIntStateOf(5) }
+    var count by remember { mutableIntStateOf(10) }
 
     Column(
         modifier = Modifier
@@ -525,6 +529,81 @@ fun SettingsScreen (
                     }
                 }
                 Spacer( modifier = Modifier.height(32.dp))
+
+                // Account section
+                Text(
+                    text = "ACCOUNT",
+                    style = LocalAsklyTypography.current.micro,
+                    letterSpacing = 2.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Card (
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp,
+                        MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.2f
+                        )),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 1.dp
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(18.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SettingsIcon(
+                                    icon = Icons.Outlined.Person,
+                                    description = "Account"
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Not signed in",
+                                        style = LocalAsklyTypography.current.footnote,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Only needed to create classrooms",
+                                        style = LocalAsklyTypography.current.caption,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Button(
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                onClick = {
+
+                                },
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                            ) {
+                                Text(
+                                    text = "Sign in",
+                                    style = LocalAsklyTypography.current.statLabel,
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer( modifier = Modifier.height(52.dp))
             }
             Spacer( modifier = Modifier.height(20.dp))
         }
