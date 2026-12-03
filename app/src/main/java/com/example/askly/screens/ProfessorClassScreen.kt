@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Inventory2
@@ -47,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +55,7 @@ import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.LetterIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
+import com.example.askly.ui.theme.SortButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,10 +74,15 @@ fun ProfessorClassScreen (
     var questionText by remember { mutableStateOf("") }
     val maxCharacters = 250
 
+    var showSheet by remember { mutableStateOf(false) }
+    val blurRadius = if (showSheet) 4.dp else 0.dp
+    var selectedSort by remember { mutableStateOf("Newest") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
+            .blur(blurRadius)
     ) {
         // Custom top bar
         Column(
@@ -255,37 +261,17 @@ fun ProfessorClassScreen (
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row {
-                        Button(
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outline.copy(
-                                    alpha = 0.2f
-                                )
-                            ),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            onClick = { },
-                            contentPadding = PaddingValues(horizontal = 20.dp),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 2.dp
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.FilterList,
-                                contentDescription = "Sort",
-                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Newest",
-                                style = LocalAsklyTypography.current.captionMedium,
-                            )
-                        }
+                    Row{
+                        // sort button
+                        SortButton(
+                            options = listOf("Top", "Newest", "Oldest"),
+                            selected = selectedSort,
+                            onSelect = { selectedSort = it },
+                            showSheet = showSheet,
+                            onShowSheetChange = { showSheet = it }
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
+                        // clear all questions button
                         Button(
                             border = BorderStroke(
                                 width = 1.dp,
