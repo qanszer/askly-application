@@ -8,11 +8,12 @@ class AuthViewModel (
 ) : ViewModel() {
 
     fun registration (
+        name: String,
         email: String,
         password: String,
         onResult: (Boolean, String) -> Unit
     ) {
-        repository.registrationFunc(email, password) { success, result ->
+        repository.registrationFunc(name, email, password) { success, result ->
             onResult(success, result)
         }
     }

@@ -29,25 +29,37 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.EmailAccountSheet
 import com.example.askly.ui.theme.InfoRow
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QuestionMarkIcon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SignInScreen (navController: NavController) {
+fun SignInScreen (
+    navController: NavController,
+    authViewModel: AuthViewModel
+) {
     val dimensions = AsklyDimensions.current
+    var showSheet by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
+            .blur(if (showSheet) 4.dp else 0.dp)
     ) {
         // Custom top bar
         Row(
@@ -158,15 +170,25 @@ fun SignInScreen (navController: NavController) {
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
-                onClick = { navController.navigate("login") }
+                onClick = { showSheet = true }
             ) {
                 Text(
-                    text = "Use a local account",
+                    text = "Continue with email",
                     style = LocalAsklyTypography.current.bodyMedium,
                     modifier = Modifier.padding(6.dp)
                 )
             }
             Spacer( modifier = Modifier.height(20.dp))
         }
+    }
+    if (showSheet) {
+        EmailAccountSheet(
+            viewModel = authViewModel,
+            onDismiss = { showSheet = false },
+            onSuccess = {
+                showSheet = false
+                navController.navigate("professorDashboard")
+            }
+        )
     }
 }

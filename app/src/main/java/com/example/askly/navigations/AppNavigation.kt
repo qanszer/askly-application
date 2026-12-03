@@ -20,11 +20,9 @@ import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.screens.ArchiveScreen
 import com.example.askly.screens.CreateClassroomScreen
 import com.example.askly.screens.JoinClassroomScreen
-import com.example.askly.screens.LoginScreen
 import com.example.askly.screens.MenuScreen
 import com.example.askly.screens.ProfessorClassScreen
 import com.example.askly.screens.ProfessorDashboardScreen
-import com.example.askly.screens.RegisterScreen
 import com.example.askly.screens.SettingsScreen
 import com.example.askly.screens.SignInScreen
 import com.example.askly.screens.SplashScreen
@@ -57,12 +55,6 @@ fun AppNavigation () {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        composable("login") {
-            LoginScreen(navrouting, authViewModel)
-        }
-        composable("register") {
-            RegisterScreen(navrouting, authViewModel)
-        }
         composable("splash") {
             SplashScreen(navrouting, authViewModel)
         }
@@ -71,7 +63,7 @@ fun AppNavigation () {
         }
 
         composable("settings") {
-            SettingsScreen(navrouting, asklyViewModel)
+            SettingsScreen(navrouting, asklyViewModel, authViewModel)
         }
         composable("archive") {
             ArchiveScreen(navrouting, asklyViewModel)
@@ -97,7 +89,7 @@ fun AppNavigation () {
 
 //      Professor Screens
         composable("signIn") {
-            SignInScreen(navrouting)
+            SignInScreen(navrouting, authViewModel)
         }
         composable("professorDashboard") {
             ProfessorDashboardScreen(navrouting, asklyViewModel)

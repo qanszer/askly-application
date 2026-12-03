@@ -1,11 +1,13 @@
 package com.example.askly.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
 
 class AuthRepository () {
     private val auth = FirebaseAuth.getInstance();
 
     fun registrationFunc (
+        name: String,
         email: String,
         password: String,
         onResult: (Boolean, String) -> Unit
@@ -13,7 +15,12 @@ class AuthRepository () {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener { result ->
                 if (result.isSuccessful) {
-                    onResult(true, "Registration successful")
+                    val profile = UserProfileChangeRequest.Builder()
+                        .setDisplayName(name)
+                        .build()
+                    result.result?.user?.updateProfile(profile)
+                        ?.addOnCompleteListener { onResult(true, "Registration successful") } ?:
+                            onResult(true, "Registration successful")
                 } else {
                     onResult(false, result.exception?.message ?: "Registration failed")
                 }
