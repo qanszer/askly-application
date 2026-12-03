@@ -20,7 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.ScreenSearchDesktop
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WbSunny
@@ -50,6 +53,7 @@ import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.CustomChoiceSwitch2
+import com.example.askly.ui.theme.CustomChoiceSwitch3
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.SettingsIcon
 
@@ -65,6 +69,10 @@ fun SettingsScreen (
     var selectedIndexTheme by remember { mutableStateOf(0) }
     var selectedIndexText by remember { mutableStateOf(1) }
     var selectedIndexSort by remember { mutableStateOf(1) }
+
+    var selectedIndexSingle by remember { mutableStateOf(false) }
+    var selectedIndexMultiple by remember { mutableStateOf(false) }
+    var selectedIndexClassrooms by remember { mutableStateOf(false) }
 
     var count by remember { mutableIntStateOf(5) }
 
@@ -130,6 +138,7 @@ fun SettingsScreen (
                     .padding(top = 40.dp),
                 verticalArrangement = Arrangement.Top,
             ) {
+                // Appearance section
                 Text(
                     text = "APPEARANCE",
                     style = LocalAsklyTypography.current.micro,
@@ -170,6 +179,7 @@ fun SettingsScreen (
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         CustomChoiceSwitch2(
+                            items = listOf("System", "Light", "Dark"),
                             selectedIndex = selectedIndexTheme,
                             onItemSelected = { selectedIndexTheme = it },
                         )
@@ -253,6 +263,8 @@ fun SettingsScreen (
                     }
                 }
                 Spacer(modifier = Modifier.height(32.dp))
+
+                // Questions section
                 Text(
                     text = "QUESTIONS",
                     style = LocalAsklyTypography.current.micro,
@@ -380,7 +392,139 @@ fun SettingsScreen (
                 }
                 Spacer( modifier = Modifier.height(32.dp))
 
-
+                // Are you sure prompts section
+                Text(
+                    text = "\"ARE YOU SURE?\" PROMPTS",
+                    style = LocalAsklyTypography.current.micro,
+                    letterSpacing = 2.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Card (
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp,
+                        MaterialTheme.colorScheme.outline.copy(
+                            alpha = 0.2f
+                        )),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 1.dp
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(18.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SettingsIcon(icon = Icons.Outlined.ChatBubbleOutline,
+                                    description = "Chat Bubble")
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Single question",
+                                        style = LocalAsklyTypography.current.footnote,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Delete, edit, or remove one",
+                                        style = LocalAsklyTypography.current.caption,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            CustomChoiceSwitch3(
+                                checked = selectedIndexSingle,
+                                onCheckedChange = { selectedIndexSingle = it }
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(18.dp))
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SettingsIcon(icon = Icons.Outlined.ContentCopy,
+                                    description = "Multiple")
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Multiple questions",
+                                        style = LocalAsklyTypography.current.footnote,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Multiselect and remove all",
+                                        style = LocalAsklyTypography.current.caption,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            CustomChoiceSwitch3(
+                                checked = selectedIndexMultiple,
+                                onCheckedChange = { selectedIndexMultiple = it }
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(18.dp))
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SettingsIcon(icon = Icons.Outlined.ScreenSearchDesktop,
+                                    description = "Classrooms")
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Classrooms",
+                                        style = LocalAsklyTypography.current.footnote,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Leaving or deleting classrooms",
+                                        style = LocalAsklyTypography.current.caption,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            CustomChoiceSwitch3(
+                                checked = selectedIndexClassrooms,
+                                onCheckedChange = { selectedIndexClassrooms = it }
+                            )
+                        }
+                    }
+                }
+                Spacer( modifier = Modifier.height(32.dp))
             }
             Spacer( modifier = Modifier.height(20.dp))
         }

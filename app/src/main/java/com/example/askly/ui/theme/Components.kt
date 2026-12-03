@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -121,7 +123,7 @@ fun LetterIcon(modifier: Modifier = Modifier, text: String) {
 @Composable
 fun CustomChoiceSwitch1(
     modifier: Modifier = Modifier,
-    items: List<String> = listOf("Light", "Dark", "System"),
+    items: List<String>,
     selectedIndex: Int,
     onItemSelected: (Int) -> Unit
 ) {
@@ -170,7 +172,7 @@ fun CustomChoiceSwitch1(
 @Composable
 fun CustomChoiceSwitch2(
     modifier: Modifier = Modifier,
-    items: List<String> = listOf("System", "Light", "Dark"),
+    items: List<String>,
     selectedIndex: Int,
     onItemSelected: (Int) -> Unit
 ) {
@@ -208,6 +210,44 @@ fun CustomChoiceSwitch2(
                 )
             }
         }
+    }
+}
+
+// No label version
+@Composable
+fun CustomChoiceSwitch3(
+    modifier: Modifier = Modifier,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val trackWidth = 52.dp
+    val trackHeight = 30.dp
+    val gap = 4.dp
+    val thumbSize = trackHeight - gap * 2
+
+    val thumbOffset = if (checked) trackWidth - thumbSize - gap * 2 else 0.dp
+    val trackColor = if (checked) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.surfaceVariant
+
+    Box(
+        modifier = modifier
+            .width(trackWidth)
+            .height(trackHeight)
+            .clip(CircleShape)
+            .background(trackColor)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) { onCheckedChange(!checked) }
+            .padding(gap)
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset)
+                .size(thumbSize)
+                .shadow(1.dp, CircleShape)
+                .background(MaterialTheme.colorScheme.surface, CircleShape)
+        )
     }
 }
 
