@@ -120,9 +120,7 @@ fun StudentClassScreen (
                     horizontalArrangement = Arrangement.Center
                 ) {
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("archive") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -133,9 +131,7 @@ fun StudentClassScreen (
                         )
                     }
                     IconButton(
-                        onClick = {
-
-                        },
+                        onClick = { navController.navigate("settings") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(

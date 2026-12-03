@@ -172,13 +172,8 @@ fun RegisterScreen(
                 }
             }
             Spacer( modifier = Modifier.height(20.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.Center
-            ) {
-                TextButton(
-                    onClick = { navController.navigate("login") }
-                ) {
+            Row(horizontalArrangement = Arrangement.Center) {
+                TextButton(onClick = { navController.navigate("login") }) {
                     Text("Already have an account? Login")
                 }
             }

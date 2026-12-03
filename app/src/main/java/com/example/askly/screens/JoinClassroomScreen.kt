@@ -94,9 +94,7 @@ fun JoinClassroomScreen (navController: NavController) {
                     )
                 }
                 IconButton(
-                    onClick = {
-
-                    },
+                    onClick = { navController.navigate("settings") },
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
