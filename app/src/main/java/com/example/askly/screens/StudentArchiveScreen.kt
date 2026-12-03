@@ -311,7 +311,9 @@ fun StudentArchiveScreen (
                                                         MaterialTheme.colorScheme.onSurface
                                                 ),
                                                 onClick = {
-
+                                                    asklyViewModel.restoreQuestion(
+                                                        questionList.questionId
+                                                    )
                                                 },
                                                 modifier = Modifier.height(36.dp),
                                                 contentPadding = PaddingValues(horizontal = 14.dp),

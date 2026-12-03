@@ -85,4 +85,18 @@ class AsklyRepository () {
             }
             .await()
     }
+
+    suspend fun questionRestore(question : QuestionModel) {
+
+        db.collection("coll_questions")
+            .document(question.questionId)
+            .update("isDeleted", false)
+            .addOnSuccessListener {
+                print("Question restored successfully")
+            }
+            .addOnFailureListener { error ->
+                print("Question restoration failed: " + error)
+            }
+            .await()
+    }
 }
