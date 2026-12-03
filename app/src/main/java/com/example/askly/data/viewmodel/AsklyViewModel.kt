@@ -56,6 +56,18 @@ class AsklyViewModel(
         }
     }
 
+    fun restoreQuestion (questionId: String) {
+        viewModelScope.launch {
+            val question = questions.value.find {
+                it.questionId == questionId
+            }
+
+            question?.let {
+                asklyRepository.questionRestore(it)
+            }
+        }
+    }
+
     fun updateQuestion (
         id: String,
         text: String

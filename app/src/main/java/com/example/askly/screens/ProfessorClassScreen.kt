@@ -118,7 +118,7 @@ fun ProfessorClassScreen (
                     horizontalArrangement = Arrangement.Center
                 ) {
                     IconButton(
-                        onClick = { navController.navigate("archive") },
+                        onClick = { navController.navigate("professorArchive") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(

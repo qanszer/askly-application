@@ -57,7 +57,7 @@ import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ArchiveScreen (
+fun StudentArchiveScreen (
     navController: NavController,
     asklyViewModel: AsklyViewModel
 ) {
@@ -311,7 +311,9 @@ fun ArchiveScreen (
                                                         MaterialTheme.colorScheme.onSurface
                                                 ),
                                                 onClick = {
-
+                                                    asklyViewModel.restoreQuestion(
+                                                        questionList.questionId
+                                                    )
                                                 },
                                                 modifier = Modifier.height(36.dp),
                                                 contentPadding = PaddingValues(horizontal = 14.dp),
