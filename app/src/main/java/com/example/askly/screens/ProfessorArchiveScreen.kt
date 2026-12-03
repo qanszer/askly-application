@@ -131,7 +131,7 @@ fun ProfessorArchiveScreen (
                 verticalArrangement = Arrangement.Top,
             ) {
                 CustomChoiceSwitch2(
-                    items = listOf("All", "Deleted by me", "By professor"),
+                    items = listOf("All", "Deleted by me", "By students"),
                     selectedIndex = selectedIndex,
                     onItemSelected = { selectedIndex = it },
                 )

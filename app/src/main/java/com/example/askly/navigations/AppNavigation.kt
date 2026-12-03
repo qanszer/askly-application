@@ -81,7 +81,6 @@ fun AppNavigation () {
                 backStackEntry ->
                 val id = backStackEntry.arguments
                 ?.getString("questionId") ?: ""
-
             StudentEditScreen(id, navrouting, asklyViewModel)
         }
         composable("studentArchive") {
