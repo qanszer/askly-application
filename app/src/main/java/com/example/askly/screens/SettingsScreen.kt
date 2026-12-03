@@ -51,10 +51,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
+import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.CustomChoiceSwitch2
 import com.example.askly.ui.theme.CustomChoiceSwitch3
@@ -65,7 +67,8 @@ import com.example.askly.ui.theme.SettingsIcon
 @Composable
 fun SettingsScreen (
     navController: NavController,
-    asklyViewModel: AsklyViewModel
+    asklyViewModel: AsklyViewModel,
+    authViewModel: AuthViewModel
 ) {
     val context = LocalContext.current
     val dimensions = AsklyDimensions.current
@@ -79,6 +82,10 @@ fun SettingsScreen (
     var selectedIndexClassrooms by remember { mutableStateOf(true) }
 
     var count by remember { mutableIntStateOf(10) }
+
+    var isLoggedIn by remember { mutableStateOf(authViewModel.isLogin()) }
+    var userEmail by remember { mutableStateOf(authViewModel.getLoginUser()) }
+    var userDisplayName by remember { mutableStateOf(authViewModel.getLoginUsername()) }
 
     Column(
         modifier = Modifier
@@ -114,7 +121,9 @@ fun SettingsScreen (
                 .padding(horizontal = dimensions.screenPadding)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 20.dp),
                 verticalArrangement = Arrangement.Center
             ) {
                 Row(
@@ -139,7 +148,7 @@ fun SettingsScreen (
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 40.dp),
+                    .padding(top = 20.dp),
                 verticalArrangement = Arrangement.Top,
             ) {
                 // Appearance section
@@ -568,20 +577,27 @@ fun SettingsScreen (
                             ) {
                                 SettingsIcon(
                                     icon = Icons.Outlined.Person,
-                                    description = "Account"
+                                    description = "Account",
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
                                     Text(
-                                        text = "Not signed in",
+                                        text = if (isLoggedIn) (userDisplayName ?: "Signed in")
+                                            else "Not signed in",
                                         style = LocalAsklyTypography.current.footnote,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        overflow = TextOverflow.Ellipsis,
+                                        maxLines = 1
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Only needed to create classrooms",
+                                        text = if (isLoggedIn) (userEmail ?:
+                                                "Only needed to create classrooms")
+                                            else "Only needed to create classrooms",
                                         style = LocalAsklyTypography.current.caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        overflow = TextOverflow.Ellipsis,
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -591,16 +607,30 @@ fun SettingsScreen (
                                     contentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
                                 onClick = {
-
+                                    if (isLoggedIn) {
+                                        navController.navigate("menu") {
+                                            popUpTo(0) { inclusive = true }
+                                        }
+                                        authViewModel.logout()
+                                        isLoggedIn = false
+                                        userEmail = null
+                                    } else {
+                                        navController.navigate("signIn")
+                                    }
                                 },
                                 contentPadding = PaddingValues(horizontal = 16.dp),
+                                modifier = Modifier
+                                    .height(36.dp)
+//                                    .align(Alignment.CenterHorizontally)
                             ) {
                                 Text(
-                                    text = "Sign in",
+                                    text = if (isLoggedIn) "Log out" else "Sign in",
                                     style = LocalAsklyTypography.current.statLabel,
                                 )
                             }
                         }
+//                        Spacer(modifier = Modifier.height(16.dp))
+
                     }
                 }
                 Spacer( modifier = Modifier.height(52.dp))

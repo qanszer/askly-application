@@ -8,11 +8,12 @@ class AuthViewModel (
 ) : ViewModel() {
 
     fun registration (
+        name: String,
         email: String,
         password: String,
         onResult: (Boolean, String) -> Unit
     ) {
-        repository.registrationFunc(email, password) { success, result ->
+        repository.registrationFunc(name, email, password) { success, result ->
             onResult(success, result)
         }
     }
@@ -37,5 +38,18 @@ class AuthViewModel (
 
     fun getLoginUser(): String? {
         return repository.getLoginUser()
+    }
+
+    fun getLoginUsername(): String? {
+        return repository.getLoginUsername()
+    }
+
+    fun googleLogin(
+        idToken: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        repository.googleLoginFunc(idToken) { success, result ->
+            onResult(success, result)
+        }
     }
 }

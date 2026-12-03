@@ -12,7 +12,20 @@
           "package_name": "com.example.askly"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "744589354586-6v0qg17arld6mpga0rs5somb4iepa2cb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.askly",
+            "certificate_hash": "ea22be092852c377ada5a0930e6f850b08b42d33"
+          }
+        },
+        {
+          "client_id": "744589354586-grll9uomc0q1acqqckfe1dlbe929aigb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDTGgG3dQW6AG6gmyxY0-vla_TLkF6dh8k"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "744589354586-grll9uomc0q1acqqckfe1dlbe929aigb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

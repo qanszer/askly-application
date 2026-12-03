@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Settings
@@ -38,9 +36,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -48,6 +50,7 @@ import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.ClassroomIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
+import com.example.askly.ui.theme.SortButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,10 +61,15 @@ fun StudentDashboardScreen (
     val dimensions = AsklyDimensions.current
     val context = LocalContext.current;
 
+    var showSheet by remember { mutableStateOf(false) }
+    val blurRadius = if (showSheet) 4.dp else 0.dp
+    var selectedSort by remember { mutableStateOf("Newest") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
+            .blur(blurRadius)
     ) {
         // Custom top bar
         Column(
@@ -159,33 +167,13 @@ fun StudentDashboardScreen (
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     // sort button
-                    Button(
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        border = BorderStroke(1.dp,
-                            MaterialTheme.colorScheme.outline.copy(
-                                alpha = 0.2f
-                            )),
-                        onClick = {  },
-                        contentPadding = PaddingValues(vertical = 0.dp, horizontal = 20.dp),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 2.dp
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FilterList,
-                            contentDescription = "Sort",
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Newest",
-                            style = LocalAsklyTypography.current.captionMedium,
-                        )
-                    }
+                    SortButton(
+                        options = listOf("Newest", "Oldest", "A - Z", "Z - A"),
+                        selected = selectedSort,
+                        onSelect = { selectedSort = it },
+                        showSheet = showSheet,
+                        onShowSheetChange = { showSheet = it }
+                    )
                     Text(
                         text = "2 Classrooms",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -159,7 +159,7 @@ fun MenuScreen(
                 ),
                 onClick = {
                     if (viewModel.isLogin()) {
-                        navController.navigate("signIn")
+                        navController.navigate("professorDashboard")
                     } else {
                         navController.navigate("signIn")
                     }
