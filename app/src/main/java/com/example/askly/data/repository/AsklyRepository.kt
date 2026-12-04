@@ -1,5 +1,6 @@
 package com.example.askly.data.repository
 
+import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -8,6 +9,7 @@ import java.util.Date
 class AsklyRepository () {
     private val db = FirebaseFirestore.getInstance()
 
+    // QUESTION ================================================
     suspend fun questionAdd(question : QuestionModel) {
 
         val question = hashMapOf(
@@ -99,4 +101,57 @@ class AsklyRepository () {
             }
             .await()
     }
+
+
+    // CLASSROOM ================================================
+    suspend fun classroomAdd(classroom : ClassroomModel) {
+
+        val classroom = hashMapOf(
+            "joinCode" to classroom.joinCode,
+            "classroomName" to classroom.classroomName,
+            "ownerId" to classroom.ownerId,
+            "createdAt" to Date(classroom.createdAt)
+        )
+
+        db.collection("coll_classrooms")
+            .add(classroom)
+            .addOnSuccessListener {
+                print("Classroom added successfully")
+            }
+            .addOnFailureListener { error ->
+                print("Classroom addition failed: " + error)
+            }
+            .await()
+    }
+
+    suspend fun getClassroom(
+        onResult: (List<ClassroomModel>) -> Unit
+    ) {
+
+        db.collection("coll_classrooms")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null) {
+                    println("Listen failed: ${error.message}")
+                    onResult(emptyList())
+                    return@addSnapshotListener
+                }
+
+                if (snapshots != null) {
+                    val classrooms = snapshots.documents.map { document ->
+                        ClassroomModel(
+                            classroomId = document.id,
+                            joinCode = document.getString("joinCode") ?: "",
+                            classroomName = document.getString("classroomName") ?: "",
+                            ownerId = document.getString("ownerId") ?: "",
+                            createdAt = document
+                                .getTimestamp("createdAt")?.toDate()?.time ?: 0L,
+                        )
+                    }
+                    onResult(classrooms)
+                }
+            }
+    }
+
+
+
 }

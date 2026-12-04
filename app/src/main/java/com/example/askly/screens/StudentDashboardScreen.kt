@@ -203,7 +203,7 @@ fun StudentDashboardScreen (
                             shape = RoundedCornerShape(22.dp),
                             border = BorderStroke(1.dp,
                                 MaterialTheme.colorScheme.outline.copy(
-                                    alpha = 0.2f
+                                    alpha = 0.3f
                                 )),
                             elevation = CardDefaults.cardElevation(
                                 defaultElevation = 2.dp

@@ -142,7 +142,7 @@ fun MenuScreen(
                     modifier = Modifier.padding(6.dp)
                 )
             }
-            Spacer( modifier = Modifier.height(8.dp))
+            Spacer( modifier = Modifier.height(12.dp))
             Button(
                 modifier = Modifier.fillMaxWidth(),
                 border = BorderStroke(
