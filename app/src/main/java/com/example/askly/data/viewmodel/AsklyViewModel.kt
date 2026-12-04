@@ -30,6 +30,11 @@ class AsklyViewModel(
 
     init {
         getQuestion()
+        getClassroom()
+        getRoster()
+        authRepository.addUidListener { uid ->
+            _currentUid.value = uid
+        }
     }
 
     fun getQuestion() {
@@ -93,20 +98,57 @@ class AsklyViewModel(
         }
     }
 
-    var classroomList by mutableStateOf(
-        value = listOf(
-            ClassroomModel(
-                classroomId = "",
-                joinCode = "ASDF",
-                classroomName = "Mobile Development",
-                ownerId = 1
-            ),
-            ClassroomModel(
-                classroomId = "",
-                joinCode = "QWER",
-                classroomName = "Nihongo",
-                ownerId = 1
-            )
-        )
-    )
+
+    // CLASSROOM
+    val classroomList: List<ClassroomModel>
+        get() {
+            val uid = currentUid.value
+
+            if (authRepository.isLogin()) {
+                return _classrooms.value.filter { it.ownerId == uid }
+            }
+
+            val joinedIds = _rosters.value
+                .filter { it.userId == uid }
+                .map { it.classroomId }
+            return _classrooms.value.filter { joinedIds.contains(it.classroomId) }
+        }
+
+    fun isClassroomOwner(classroomId: String): Boolean {
+        val uid = currentUid.value
+        return _classrooms.value.any {
+            it.classroomId == classroomId && it.ownerId == uid
+        }
+    }
+
+    fun permissionsOf(question: QuestionModel): QuestionPermissions {
+
+    }
+
+    fun getClassroom() {
+        viewModelScope.launch {
+            asklyRepository.getClassroom { result ->
+                _classrooms.value = result
+            }
+        }
+    }
+
+
+
+//    var classroomList by mutableStateOf(
+//        value = listOf(
+//            ClassroomModel(
+//                classroomId = "",
+//                joinCode = "ASDF",
+//                classroomName = "Mobile Development",
+//                ownerId = "a"
+//            ),
+//            ClassroomModel(
+//                classroomId = "",
+//                joinCode = "QWER",
+//                classroomName = "Nihongo",
+//                ownerId = "b"
+//            )
+//        )
+//    )
 }
