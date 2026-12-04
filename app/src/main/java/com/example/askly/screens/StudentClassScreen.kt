@@ -43,7 +43,9 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,6 +63,8 @@ import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
 import com.example.askly.ui.theme.SortButton
 import com.example.askly.ui.theme.sortQuestions
+import com.example.askly.ui.theme.timeAgo
+import kotlinx.coroutines.delay
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,6 +99,14 @@ fun StudentClassScreen (
 
     val classroom = asklyViewModel.joinedClassrooms.find {
         it.classroomId == asklyViewModel.selectedClassroomId
+    }
+
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            now = System.currentTimeMillis()
+        }
     }
 
     Column(
@@ -478,7 +490,9 @@ fun StudentClassScreen (
                                             }
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
-                                                text = "just now",
+                                                text = timeAgo(
+                                                    questionList.submittedAt, now
+                                                ),
                                                 style = LocalAsklyTypography.current.caption,
                                                 color  = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

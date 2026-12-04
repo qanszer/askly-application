@@ -41,7 +41,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,6 +60,8 @@ import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
 import com.example.askly.ui.theme.SortButton
 import com.example.askly.ui.theme.sortQuestions
+import com.example.askly.ui.theme.timeAgo
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +83,7 @@ fun StudentArchiveScreen (
     val filtered = questions
         .filter {
             asklyViewModel.permissionsOf(it).canViewInArchive &&
-                    it.classroomId == asklyViewModel.selectedClassroomId
+                it.classroomId == asklyViewModel.selectedClassroomId
         }
         .filter { question ->
             when (selectedIndex) {
@@ -96,6 +100,14 @@ fun StudentArchiveScreen (
         if (questionSize == 1) "item"
         else "items"
     }"
+
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            now = System.currentTimeMillis()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -287,7 +299,9 @@ fun StudentArchiveScreen (
                                         }
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "just now",
+                                            text = timeAgo(
+                                                questionList.submittedAt, now
+                                            ),
                                             style = LocalAsklyTypography.current.statLabel,
                                             color  = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
