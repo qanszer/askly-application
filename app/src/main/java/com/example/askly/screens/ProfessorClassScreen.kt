@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
@@ -186,6 +185,7 @@ fun ProfessorClassScreen (
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f)
                     .padding(top = 30.dp),
                 verticalArrangement = Arrangement.Top,
             ) {
@@ -314,21 +314,10 @@ fun ProfessorClassScreen (
                                 defaultElevation = 2.dp
                             )
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.DoneAll,
-                                    contentDescription = "Clear",
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Clear All",
-                                    style = LocalAsklyTypography.current.captionMedium,
-                                )
-                            }
+                            Text(
+                                text = "Select",
+                                style = LocalAsklyTypography.current.captionMedium,
+                            )
                         }
                     }
                 }
@@ -458,7 +447,40 @@ fun ProfessorClassScreen (
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+
+            // Bottom area
+            Button(
+                modifier = Modifier
+                    .padding(top = 20.dp, bottom = 10.dp)
+                    .fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                onClick = {
+                    filtered.toList().forEach {
+                        asklyViewModel.deleteQuestion(it.questionId)
+                    }
+                },
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 1.dp
+                )
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Inventory2,
+                        contentDescription = "Clear",
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = "Clear all questions",
+                        style = LocalAsklyTypography.current.label,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+            }
         }
     }
 }
