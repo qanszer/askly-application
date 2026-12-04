@@ -89,7 +89,7 @@ fun StudentClassScreen (
         !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
     }.sortQuestions(selectedSort)
 
-    val classroom = asklyViewModel.classroomList.find {
+    val classroom = asklyViewModel.joinedClassrooms.find {
         it.classroomId == asklyViewModel.selectedClassroomId
     }
 

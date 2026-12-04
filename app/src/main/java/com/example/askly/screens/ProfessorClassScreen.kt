@@ -86,7 +86,7 @@ fun ProfessorClassScreen (
         !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
     }.sortQuestions(selectedSort)
 
-    val classroom = asklyViewModel.classroomList.find {
+    val classroom = asklyViewModel.ownedClassrooms.find {
         it.classroomId == asklyViewModel.selectedClassroomId
     }
     val joinCode = classroom?.joinCode ?: ""

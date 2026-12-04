@@ -125,14 +125,15 @@ class AsklyViewModel(
 
 
     // CLASSROOM ==============================================
-    val classroomList: List<ClassroomModel>
+    val ownedClassrooms: List<ClassroomModel>
         get() {
             val uid = currentUid.value
+            return _classrooms.value.filter { it.ownerId == uid }
+        }
 
-            if (authRepository.isLogin()) {
-                return _classrooms.value.filter { it.ownerId == uid }
-            }
-
+    val joinedClassrooms: List<ClassroomModel>
+        get() {
+            val uid = currentUid.value
             val joinedIds = _rosters.value
                 .filter { it.userId == uid }
                 .map { it.classroomId }
