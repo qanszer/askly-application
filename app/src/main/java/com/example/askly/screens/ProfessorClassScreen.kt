@@ -61,7 +61,7 @@ import com.example.askly.ui.theme.LetterIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
 import com.example.askly.ui.theme.SortButton
-import com.example.askly.ui.theme.sortedBy
+import com.example.askly.ui.theme.sortQuestions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +84,7 @@ fun ProfessorClassScreen (
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter {
         !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
-    }.sortedBy(selectedSort)
+    }.sortQuestions(selectedSort)
 
     val classroom = asklyViewModel.classroomList.find {
         it.classroomId == asklyViewModel.selectedClassroomId

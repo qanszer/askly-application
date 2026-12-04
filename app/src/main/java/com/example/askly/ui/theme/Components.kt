@@ -403,7 +403,7 @@ fun SortButton(
 val QUESTION_SORTS = listOf("Top", "Lowest", "Newest", "Oldest")
 val CLASSROOM_SORTS = listOf("Newest", "Oldest", "A - Z", "Z - A")
 
-fun List<QuestionModel>.sortedBy(option: String): List<QuestionModel> = when (option) {
+fun List<QuestionModel>.sortQuestions(option: String): List<QuestionModel> = when (option) {
     "Top" -> sortedByDescending { it.upvoteCount }
     "Lowest" -> sortedBy { it.upvoteCount }
     "Newest" -> sortedByDescending { it.submittedAt }
@@ -411,7 +411,7 @@ fun List<QuestionModel>.sortedBy(option: String): List<QuestionModel> = when (op
     else -> this
 }
 
-fun List<ClassroomModel>.sortedBy(option: String): List<ClassroomModel> = when (option) {
+fun List<ClassroomModel>.sortClassrooms(option: String): List<ClassroomModel> = when (option) {
     "Newest" -> sortedByDescending { it.createdAt }
     "Oldest" -> sortedBy { it.createdAt }
     "A - Z" -> sortedBy { it.classroomName.lowercase() }

@@ -53,7 +53,7 @@ import com.example.askly.ui.theme.CLASSROOM_SORTS
 import com.example.askly.ui.theme.ClassroomIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.SortButton
-import com.example.askly.ui.theme.sortedBy
+import com.example.askly.ui.theme.sortClassrooms
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +68,7 @@ fun StudentDashboardScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
-    val sortedClassrooms = asklyViewModel.classroomList.sortedBy(selectedSort)
+    val sortedClassrooms = asklyViewModel.classroomList.sortClassrooms(selectedSort)
 
     val classroomSize = asklyViewModel.classroomList.size ?: 0
     val classroomAmountLabel = "$classroomSize ${
@@ -99,7 +99,7 @@ fun StudentDashboardScreen (
                 CompositionLocalProvider(
                     LocalMinimumInteractiveComponentEnforcement provides false) {
                     IconButton(
-                        onClick = { navController.popBackStack() },
+                        onClick = { navController.navigate("menu") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
