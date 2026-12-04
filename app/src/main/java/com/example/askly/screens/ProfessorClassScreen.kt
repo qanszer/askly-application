@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.ClearAllButton
 import com.example.askly.ui.theme.LetterIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
@@ -76,8 +77,9 @@ fun ProfessorClassScreen (
     var questionText by remember { mutableStateOf("") }
     val maxCharacters = 250
 
-    var showSheet by remember { mutableStateOf(false) }
-    val blurRadius = if (showSheet) 4.dp else 0.dp
+    var showSortSheet by remember { mutableStateOf(false) }
+    var showClearSheet by remember { mutableStateOf(false) }
+    val blurRadius = if (showSortSheet || showClearSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Top") }
 
     val questions = asklyViewModel.questions.value
@@ -292,8 +294,8 @@ fun ProfessorClassScreen (
                             options = QUESTION_SORTS,
                             selected = selectedSort,
                             onSelect = { selectedSort = it },
-                            showSheet = showSheet,
-                            onShowSheetChange = { showSheet = it }
+                            showSheet = showSortSheet,
+                            onShowSheetChange = { showSortSheet = it }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         // clear all questions button
@@ -449,37 +451,18 @@ fun ProfessorClassScreen (
             }
 
             // Bottom area
-            Button(
-                modifier = Modifier
-                    .padding(top = 20.dp, bottom = 10.dp)
-                    .fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                onClick = {
-                    filtered.toList().forEach {
-                        asklyViewModel.deleteQuestion(it.questionId)
-                    }
-                },
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 1.dp
-                )
+            Row(
+                modifier = Modifier.padding(top = 20.dp, bottom = 10.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Inventory2,
-                        contentDescription = "Clear",
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = "Clear all questions",
-                        style = LocalAsklyTypography.current.label,
-                        modifier = Modifier.padding(8.dp)
-                    )
-                }
+                ClearAllButton(
+                    showSheet = showClearSheet,
+                    onShowSheetChange = { showClearSheet = it },
+                    onConfirm = {
+                        filtered.toList().forEach {
+                            asklyViewModel.deleteQuestion(it.questionId)
+                        }
+                    }
+                )
             }
         }
     }
