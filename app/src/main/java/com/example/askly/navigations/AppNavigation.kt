@@ -69,7 +69,7 @@ fun AppNavigation () {
 
 //      Student Screens
         composable("studentDashboard") {
-            StudentDashboardScreen(navrouting, asklyViewModel)
+            StudentDashboardScreen(navrouting, asklyViewModel, authViewModel)
         }
         composable("studentJoin") {
             JoinClassroomScreen(navrouting, asklyViewModel)
@@ -92,7 +92,7 @@ fun AppNavigation () {
             SignInScreen(navrouting, authViewModel)
         }
         composable("professorDashboard") {
-            ProfessorDashboardScreen(navrouting, asklyViewModel)
+            ProfessorDashboardScreen(navrouting, asklyViewModel, authViewModel)
         }
         composable("professorCreate") {
             CreateClassroomScreen(navrouting, asklyViewModel)

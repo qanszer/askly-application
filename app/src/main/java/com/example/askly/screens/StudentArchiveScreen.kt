@@ -73,6 +73,12 @@ fun StudentArchiveScreen (
     }
     var questionText by remember { mutableStateOf("") }
 
+    val questionSize = filtered.size ?: 0
+    val questionAmountLabel = "$questionSize ${
+        if (questionSize == 1) "item"
+        else "items"
+    }"
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -177,7 +183,7 @@ fun StudentArchiveScreen (
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "1 Item",
+                            text = questionAmountLabel,
                             style = LocalAsklyTypography.current.footnote,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

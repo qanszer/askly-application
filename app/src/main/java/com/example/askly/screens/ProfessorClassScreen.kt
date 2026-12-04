@@ -167,8 +167,7 @@ fun ProfessorClassScreen (
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${classroom?.classroomName ?: ""}  •  " +
-                                (classroom?.joinCode ?: ""),
+                        text = classroom?.classroomName ?: "",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = LocalAsklyTypography.current.footnote,
                     )

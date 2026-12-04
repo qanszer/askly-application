@@ -125,6 +125,7 @@ class AsklyRepository () {
         val classroom = hashMapOf(
             "joinCode" to classroom.joinCode,
             "classroomName" to classroom.classroomName,
+            "professorName" to classroom.professorName,
             "ownerId" to classroom.ownerId,
             "createdAt" to Date(classroom.createdAt)
         )
@@ -158,6 +159,7 @@ class AsklyRepository () {
                             classroomId = document.id,
                             joinCode = document.getString("joinCode") ?: "",
                             classroomName = document.getString("classroomName") ?: "",
+                            professorName = document.getString("professorName") ?: "",
                             ownerId = document.getString("ownerId") ?: "",
                             createdAt = document
                                 .getTimestamp("createdAt")?.toDate()?.time ?: 0L,

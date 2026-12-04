@@ -154,7 +154,8 @@ class AsklyViewModel(
     }
 
     fun createClassroom(
-        name: String,
+        classroomName: String,
+        professor: String,
         joinCode: String,
         onDone: () -> Unit
     ) {
@@ -171,7 +172,8 @@ class AsklyViewModel(
                 asklyRepository.classroomAdd(
                     ClassroomModel(
                         joinCode = code,
-                        classroomName = name,
+                        classroomName = classroomName,
+                        professorName = professor,
                         ownerId = uid
                     )
                 )

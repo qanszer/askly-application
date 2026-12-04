@@ -392,9 +392,11 @@ fun CreateClassroomScreen (
                     modifier = Modifier.weight(1.7f),
                     onClick = {
                         if (classroomName.isNotEmpty() && professorName.isNotEmpty()) {
-                            asklyViewModel.createClassroom(classroomName, joinCode) {
-                                navController.popBackStack()
-                            }
+                            asklyViewModel.createClassroom(
+                                classroomName,
+                                professorName,
+                                joinCode
+                            ) { navController.popBackStack() }
                         }
                     }
                 ) {
