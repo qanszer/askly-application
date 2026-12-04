@@ -73,11 +73,22 @@ fun StudentArchiveScreen (
     var showSheet by remember { mutableStateOf(false) }
     var selectedSort by remember { mutableStateOf("Newest") }
 
+    val currentUid = asklyViewModel.currentUid.value
+
     val questions = asklyViewModel.questions.value
-    val filtered = questions.filter {
-        asklyViewModel.permissionsOf(it).canViewInArchive &&
-                it.classroomId == asklyViewModel.selectedClassroomId
-    }.sortQuestions(selectedSort)
+    val filtered = questions
+        .filter {
+            asklyViewModel.permissionsOf(it).canViewInArchive &&
+                    it.classroomId == asklyViewModel.selectedClassroomId
+        }
+        .filter { question ->
+            when (selectedIndex) {
+                1 -> question.deletedBy == currentUid
+                2 -> question.deletedBy != currentUid
+                else -> true
+            }
+        }
+        .sortQuestions(selectedSort)
     var questionText by remember { mutableStateOf("") }
 
     val questionSize = filtered.size ?: 0

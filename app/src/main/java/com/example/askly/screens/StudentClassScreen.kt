@@ -84,10 +84,14 @@ fun StudentClassScreen (
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
 
+    val showOwnOnly = selectedIndex == 1
+    val currentUid = asklyViewModel.currentUid.value
+
     val questions = asklyViewModel.questions.value
-    val filtered = questions.filter {
-        !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
-    }.sortQuestions(selectedSort)
+    val filtered = questions
+        .filter { !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId }
+        .filter { question -> !showOwnOnly || question.authorId == currentUid }
+        .sortQuestions(selectedSort)
 
     val classroom = asklyViewModel.joinedClassrooms.find {
         it.classroomId == asklyViewModel.selectedClassroomId
