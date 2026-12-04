@@ -170,6 +170,22 @@ class AsklyRepository () {
             }
     }
 
+    suspend fun findClassroomByCode(code: String): ClassroomModel? {
+        val doc = db.collection("coll_classrooms")
+            .whereEqualTo("joinCode", code)
+            .limit(1)
+            .get()
+            .await()
+            .documents.firstOrNull() ?: return null
+        return ClassroomModel(
+            classroomId = doc.id,
+            joinCode = doc.getString("joinCode") ?: "",
+            classroomName = doc.getString("classroomName") ?: "",
+            ownerId = doc.getString("ownerId") ?: "",
+            createdAt = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L
+        )
+    }
+
 
     // ROSTER ================================================
     suspend fun rosterAdd(roster : RosterModel) {

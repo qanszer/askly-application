@@ -14,6 +14,7 @@ fun SplashScreen(
         if (viewModel.isLogin()) {
             navController.navigate("professorDashboard")
         } else {
+            viewModel.ensureSession()
             navController.navigate("menu")
         }
     }

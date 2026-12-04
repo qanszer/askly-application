@@ -31,11 +31,13 @@ class AsklyViewModel(
     var selectedClassroomId by mutableStateOf("")
 
     init {
-        getQuestion()
-        getClassroom()
-        getRoster()
         authRepository.addUidListener { uid ->
             _currentUid.value = uid
+            if (uid != null) {
+                getQuestion()
+                getClassroom()
+                getRoster()
+            }
         }
     }
 
@@ -188,19 +190,20 @@ class AsklyViewModel(
     ) {
         viewModelScope.launch {
             val uid = authRepository.ensureSignedIn()
-            val classroom = _classrooms.value.find {
-                it.joinCode == code.trim().uppercase()
-            }
+            val classroom = if (uid != null)
+                asklyRepository.findClassroomByCode(code.trim().uppercase()) else null
 
             if (uid != null && classroom != null) {
-                asklyRepository.rosterAdd(
-                    RosterModel(
-                        userId = uid,
-                        classroomId = classroom.classroomId
+                try {
+                    asklyRepository.rosterAdd(
+                        RosterModel(userId = uid, classroomId = classroom.classroomId)
                     )
-                )
-                selectedClassroomId = classroom.classroomId
-                onResult(true)
+                    selectedClassroomId = classroom.classroomId
+                    onResult(true)
+                } catch (e: Exception) {
+                    println("Join failed: ${e.message}")
+                    onResult(false)
+                }
             } else onResult(false)
         }
     }

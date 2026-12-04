@@ -114,9 +114,7 @@ fun StudentClassScreen (
                     LocalMinimumInteractiveComponentEnforcement provides false
                 ) {
                     IconButton(
-                        onClick = {
-                            navController.popBackStack()
-                        },
+                        onClick = { navController.navigate("studentDashboard") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(

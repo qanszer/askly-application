@@ -187,7 +187,7 @@ fun ProfessorDashboardScreen (
                     Text(
                         text = classroomAmountLabel,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = LocalAsklyTypography.current.secondary,
+                        style = LocalAsklyTypography.current.footnote,
                     )
                 }
                 Spacer(modifier = Modifier.height(32.dp))
