@@ -6,5 +6,7 @@ data class ClassroomModel (
     val classroomName: String,
     val professorName: String = "",
     val ownerId: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val isDeleted: Boolean = false,
+    val deletedBy: String = ""
 )
