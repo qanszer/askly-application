@@ -10,6 +10,7 @@ import com.example.askly.data.QuestionPermissions
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
+import com.example.askly.data.model.UpvoteModel
 import com.example.askly.data.permissionsFor
 import com.example.askly.data.repository.AsklyRepository
 import com.example.askly.data.repository.AuthRepository
@@ -21,6 +22,9 @@ class AsklyViewModel(
 ) : ViewModel() {
     private val _questions = mutableStateOf<List<QuestionModel>>(emptyList())
     val questions: State<List<QuestionModel>> = _questions
+
+    private var _rawQuestions: List<QuestionModel> = emptyList()
+    private var _upvotes: List<UpvoteModel> = emptyList()
 
     private val _classrooms = mutableStateOf<List<ClassroomModel>>(emptyList())
     private val _rosters = mutableStateOf<List<RosterModel>>(emptyList())
@@ -37,6 +41,7 @@ class AsklyViewModel(
                 getQuestion()
                 getClassroom()
                 getRoster()
+                getUpvote()
             }
         }
     }
@@ -45,7 +50,8 @@ class AsklyViewModel(
     fun getQuestion() {
         viewModelScope.launch {
             asklyRepository.getQuestion { result ->
-                _questions.value = result
+                _rawQuestions = result
+                mergeUpvotes()
             }
         }
     }
@@ -119,14 +125,15 @@ class AsklyViewModel(
 
 
     // CLASSROOM ==============================================
-    val classroomList: List<ClassroomModel>
+    val ownedClassrooms: List<ClassroomModel>
         get() {
             val uid = currentUid.value
+            return _classrooms.value.filter { it.ownerId == uid }
+        }
 
-            if (authRepository.isLogin()) {
-                return _classrooms.value.filter { it.ownerId == uid }
-            }
-
+    val joinedClassrooms: List<ClassroomModel>
+        get() {
+            val uid = currentUid.value
             val joinedIds = _rosters.value
                 .filter { it.userId == uid }
                 .map { it.classroomId }
@@ -226,6 +233,49 @@ class AsklyViewModel(
         viewModelScope.launch {
             asklyRepository.getRoster { result ->
                 _rosters.value = result
+            }
+        }
+    }
+
+    // UPVOTE ==============================================
+    private fun mergeUpvotes() {
+        _questions.value = _rawQuestions.map { question ->
+            question.copy(
+                upvotedBy = _upvotes
+                    .filter { it.questionId == question.questionId }
+                    .map { it.userId }
+            )
+        }
+    }
+
+    fun getUpvote() {
+        viewModelScope.launch {
+            asklyRepository.getUpvote { result ->
+                _upvotes = result
+                mergeUpvotes()
+            }
+        }
+    }
+
+    fun toggleUpvote(questionId: String) {
+        viewModelScope.launch {
+            val uid = authRepository.ensureSignedIn()
+            val question = questions.value.find {
+                it.questionId == questionId
+            }
+
+            if (uid != null && question != null) {
+                val upvote = UpvoteModel(questionId = questionId, userId = uid)
+
+                try {
+                    if (question.upvotedBy.contains(uid)) {
+                        asklyRepository.upvoteRemove(upvote)
+                    } else if (permissionsOf(question).canUpvote) {
+                        asklyRepository.upvoteAdd(upvote)
+                    }
+                } catch (e: Exception) {
+                    println("Upvote failed: ${e.message}")
+                }
             }
         }
     }

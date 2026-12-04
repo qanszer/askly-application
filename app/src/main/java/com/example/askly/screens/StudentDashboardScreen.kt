@@ -68,9 +68,9 @@ fun StudentDashboardScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
-    val sortedClassrooms = asklyViewModel.classroomList.sortClassrooms(selectedSort)
+    val sortedClassrooms = asklyViewModel.joinedClassrooms.sortClassrooms(selectedSort)
 
-    val classroomSize = asklyViewModel.classroomList.size ?: 0
+    val classroomSize = asklyViewModel.joinedClassrooms.size ?: 0
     val classroomAmountLabel = "$classroomSize ${
         if (classroomSize == 1) "classroom"
         else "classrooms"
