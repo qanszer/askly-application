@@ -50,7 +50,8 @@ class AsklyViewModel(
     fun getQuestion() {
         viewModelScope.launch {
             asklyRepository.getQuestion { result ->
-                _questions.value = result
+                _rawQuestions = result
+                mergeUpvotes()
             }
         }
     }
@@ -265,10 +266,14 @@ class AsklyViewModel(
             if (uid != null && question != null) {
                 val upvote = UpvoteModel(questionId = questionId, userId = uid)
 
-                if (question.upvotedBy.contains(uid)) {
-                    asklyRepository.upvoteRemove(upvote)
-                } else if (permissionsOf(question).canUpvote) {
-                    asklyRepository.upvoteAdd(upvote)
+                try {
+                    if (question.upvotedBy.contains(uid)) {
+                        asklyRepository.upvoteRemove(upvote)
+                    } else if (permissionsOf(question).canUpvote) {
+                        asklyRepository.upvoteAdd(upvote)
+                    }
+                } catch (e: Exception) {
+                    println("Upvote failed: ${e.message}")
                 }
             }
         }

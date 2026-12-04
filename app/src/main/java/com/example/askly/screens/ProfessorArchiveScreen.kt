@@ -199,6 +199,10 @@ fun ProfessorArchiveScreen (
                 ) {
                     items(filtered) { questionList ->
 
+                        val upvoteCountLabel = "${questionList.upvoteCount} ${
+                            if (questionList.upvoteCount == 1) "upvote" else "upvotes"
+                        }"
+
                         // question cards
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -287,7 +291,7 @@ fun ProfessorArchiveScreen (
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = "0 upvotes",
+                                                text = upvoteCountLabel,
                                                 style = LocalAsklyTypography.current.caption,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

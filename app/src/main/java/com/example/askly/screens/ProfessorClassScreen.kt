@@ -383,7 +383,7 @@ fun ProfessorClassScreen (
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         Text(
-                                            text = "0",
+                                            text = "${questionList.upvoteCount}",
                                             style = LocalAsklyTypography.current.count,
                                         )
                                     }

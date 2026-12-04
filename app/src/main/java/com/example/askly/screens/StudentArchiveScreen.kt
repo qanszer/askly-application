@@ -287,7 +287,7 @@ fun StudentArchiveScreen (
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = "0 upvotes",
+                                                text = "${questionList.upvoteCount} upvotes",
                                                 style = LocalAsklyTypography.current.caption,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
