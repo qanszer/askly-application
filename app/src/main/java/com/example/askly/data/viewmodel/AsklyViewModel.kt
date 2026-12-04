@@ -10,6 +10,7 @@ import com.example.askly.data.QuestionPermissions
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
+import com.example.askly.data.model.UpvoteModel
 import com.example.askly.data.permissionsFor
 import com.example.askly.data.repository.AsklyRepository
 import com.example.askly.data.repository.AuthRepository
@@ -21,6 +22,9 @@ class AsklyViewModel(
 ) : ViewModel() {
     private val _questions = mutableStateOf<List<QuestionModel>>(emptyList())
     val questions: State<List<QuestionModel>> = _questions
+
+    private var _rawQuestions: List<QuestionModel> = emptyList()
+    private var _upvotes: List<UpvoteModel> = emptyList()
 
     private val _classrooms = mutableStateOf<List<ClassroomModel>>(emptyList())
     private val _rosters = mutableStateOf<List<RosterModel>>(emptyList())
@@ -37,6 +41,7 @@ class AsklyViewModel(
                 getQuestion()
                 getClassroom()
                 getRoster()
+                getUpvote()
             }
         }
     }
@@ -230,7 +235,26 @@ class AsklyViewModel(
         }
     }
 
-    // CLASSROOM ==============================================
+    // UPVOTE ==============================================
+    private fun mergeUpvotes() {
+        _questions.value = _rawQuestions.map { question ->
+            question.copy(
+                upvotedBy = _upvotes
+                    .filter { it.questionId == question.questionId }
+                    .map { it.userId }
+            )
+        }
+    }
+
+    fun getUpvote() {
+        viewModelScope.launch {
+            asklyRepository.getUpvote { result ->
+                _upvotes = result
+                mergeUpvotes()
+            }
+        }
+    }
+
     fun toggleUpvote(questionId: String) {
         viewModelScope.launch {
             val uid = authRepository.ensureSignedIn()
@@ -239,10 +263,12 @@ class AsklyViewModel(
             }
 
             if (uid != null && question != null) {
+                val upvote = UpvoteModel(questionId = questionId, userId = uid)
+
                 if (question.upvotedBy.contains(uid)) {
-                    asklyRepository.upvoteRemove(questionId, uid)
+                    asklyRepository.upvoteRemove(upvote)
                 } else if (permissionsOf(question).canUpvote) {
-                    asklyRepository.upvoteAdd(questionId, uid)
+                    asklyRepository.upvoteAdd(upvote)
                 }
             }
         }

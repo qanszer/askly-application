@@ -3,7 +3,7 @@ package com.example.askly.data.repository
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
-import com.google.firebase.firestore.FieldValue
+import com.example.askly.data.model.UpvoteModel
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import java.util.Date
@@ -106,7 +106,7 @@ class AsklyRepository () {
             .document(question.questionId)
             .update(
                 mapOf(
-                    "isDeleted" to true,
+                    "isDeleted" to false,
                     "deletedBy" to ""
                 )
             )
@@ -241,25 +241,58 @@ class AsklyRepository () {
 
 
     // UPVOTE ================================================
-    suspend fun upvoteAdd(questionId: String, uid: String) {
+    suspend fun upvoteAdd(upvote: UpvoteModel) {
 
-        db.collection("coll_questions")
-            .document(questionId)
-            .update("upvotedBy", FieldValue.arrayUnion(uid))
+        val upvoteData = hashMapOf(
+            "questionId" to upvote.questionId,
+            "userId" to upvote.userId
+        )
+
+        db.collection("coll_upvotes")
+            .document(upvote.questionId + "_" + upvote.userId)
+            .set(upvoteData)
+            .addOnSuccessListener {
+                print("Upvote added successfully")
+            }
             .addOnFailureListener { error ->
                 print("Upvote addition failed: " + error)
             }
             .await()
     }
 
-    suspend fun upvoteRemove(questionId: String, uid: String) {
+    suspend fun upvoteRemove(upvote: UpvoteModel) {
 
-        db.collection("coll_questions")
-            .document(questionId)
-            .update("upvotedBy", FieldValue.arrayRemove(uid))
+        db.collection("coll_upvotes")
+            .document(upvote.questionId + "_" + upvote.userId)
+            .delete()
+            .addOnSuccessListener {
+                print("Upvote removed successfully")
+            }
             .addOnFailureListener { error ->
                 print("Upvote removal failed: " + error)
             }
             .await()
+    }
+
+    suspend fun getUpvote(onResult: (List<UpvoteModel>) -> Unit) {
+
+        db.collection("coll_upvotes")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null) {
+                    println("Listen failed: ${error.message}")
+                    onResult(emptyList())
+                    return@addSnapshotListener
+                }
+
+                if (snapshots != null) {
+                    val upvotes = snapshots.documents.map { document ->
+                        UpvoteModel(
+                            questionId = document.getString("questionId") ?: "",
+                            userId = document.getString("userId") ?: ""
+                        )
+                    }
+                    onResult(upvotes)
+                }
+            }
     }
 }

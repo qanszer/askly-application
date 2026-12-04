@@ -390,7 +390,9 @@ fun StudentClassScreen (
                             ) {
                                 // upvote button
                                 Button (
-                                    onClick = { },
+                                    onClick = {
+                                        asklyViewModel.toggleUpvote(questionList.questionId)
+                                    },
                                     modifier = Modifier.defaultMinSize(
                                         minWidth = 1.dp, minHeight = 1.dp),
                                     shape = RoundedCornerShape(12.dp),
@@ -414,7 +416,7 @@ fun StudentClassScreen (
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         Text(
-                                            text = "0",
+                                            text = "${questionList.upvoteCount}",
                                             style = LocalAsklyTypography.current.count,
                                         )
                                     }
