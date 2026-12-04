@@ -155,20 +155,17 @@ class AsklyViewModel(
 
     fun createClassroom(
         name: String,
+        joinCode: String,
         onDone: () -> Unit
     ) {
         viewModelScope.launch {
             val uid = currentUid.value
 
             if (uid != null && authRepository.isLogin()) {
-                val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                var code = ""
+                var code = joinCode
 
-                while (code.length < 4 || _classrooms.value.any { it.joinCode == code }) {
-                    code = ""
-                    for (i in 1..4) {
-                        code += letters.random()
-                    }
+                if (_classrooms.value.any { it.joinCode == code }) {
+                    code = generateJoinCode()
                 }
 
                 asklyRepository.classroomAdd(
@@ -204,6 +201,19 @@ class AsklyViewModel(
                 onResult(true)
             } else onResult(false)
         }
+    }
+
+    fun generateJoinCode(): String {
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        var code = ""
+
+        while (code.length < 4 || _classrooms.value.any { it.joinCode == code }) {
+            code = ""
+            for (i in 1..4) {
+                code += letters.random()
+            }
+        }
+        return code
     }
 
     // ROSTER ==============================================

@@ -56,7 +56,7 @@ import com.example.askly.ui.theme.SortButton
 @Composable
 fun ProfessorDashboardScreen (
     navController: NavController,
-    classModel: AsklyViewModel
+    asklyViewModel: AsklyViewModel
 ) {
     val dimensions = AsklyDimensions.current
     val context = LocalContext.current;
@@ -64,6 +64,9 @@ fun ProfessorDashboardScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
+
+    val classroomSize = asklyViewModel.classroomList.size ?: 0
+    val label = "$classroomSize ${if (classroomSize == 1) "classroom" else "classrooms"}"
 
     Column(
         modifier = Modifier
@@ -175,7 +178,7 @@ fun ProfessorDashboardScreen (
                         onShowSheetChange = { showSheet = it }
                     )
                     Text(
-                        text = "2 classrooms",
+                        text = label,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = LocalAsklyTypography.current.secondary,
                     )
@@ -186,7 +189,7 @@ fun ProfessorDashboardScreen (
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(classModel.classroomList) {
+                    items(asklyViewModel.classroomList) {
                             classList ->
 
                         Card (
@@ -198,7 +201,7 @@ fun ProfessorDashboardScreen (
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
-                                classModel.selectedClassroomId = classList.classroomId
+                                asklyViewModel.selectedClassroomId = classList.classroomId
                                 navController.navigate("professorClass")
                             },
                             shape = RoundedCornerShape(22.dp),

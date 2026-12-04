@@ -61,6 +61,7 @@ fun CreateClassroomScreen (
 
     var classroomName by remember { mutableStateOf("") }
     var professorName by remember { mutableStateOf("") }
+    var joinCode by remember { mutableStateOf(asklyViewModel.generateJoinCode()) }
 
     val maxCharacters = 40
 
@@ -171,18 +172,18 @@ fun CreateClassroomScreen (
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         Row {
-                            LetterIcon(text = "A", modifier = Modifier.width(60.dp))
+                            LetterIcon(text = joinCode[0].toString(), modifier = Modifier.width(60.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            LetterIcon(text = "S", modifier = Modifier.width(60.dp))
+                            LetterIcon(text = joinCode[1].toString(), modifier = Modifier.width(60.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            LetterIcon(text = "D", modifier = Modifier.width(60.dp))
+                            LetterIcon(text = joinCode[2].toString(), modifier = Modifier.width(60.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            LetterIcon(text = "F", modifier = Modifier.width(60.dp))
+                            LetterIcon(text = joinCode[3].toString(), modifier = Modifier.width(60.dp))
                         }
                         Spacer(modifier = Modifier.height(18.dp))
                         Button(
                             onClick = {
-
+                                joinCode = asklyViewModel.generateJoinCode()
                             },
                             modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 1.dp),
                             shape = RoundedCornerShape(32.dp),
@@ -197,7 +198,7 @@ fun CreateClassroomScreen (
                             ){
                                 Icon(
                                     imageVector = Icons.Default.Cached,
-                                    contentDescription = "Copy",
+                                    contentDescription = "Generate",
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -390,8 +391,10 @@ fun CreateClassroomScreen (
                     ),
                     modifier = Modifier.weight(1.7f),
                     onClick = {
-                        asklyViewModel.createClassroom(classroomName) {
-                            navController.popBackStack()
+                        if (classroomName.isNotEmpty() && professorName.isNotEmpty()) {
+                            asklyViewModel.createClassroom(classroomName, joinCode) {
+                                navController.popBackStack()
+                            }
                         }
                     }
                 ) {

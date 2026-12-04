@@ -17,7 +17,7 @@ class AsklyFactory (
                 AsklyViewModel::class.java
         )) {
             @Suppress("UNCHECKED_CAST")
-            return AsklyViewModel(repository) as T
+            return AsklyViewModel(repository, authRepository) as T
         }
 
         if(modelClass.isAssignableFrom(
