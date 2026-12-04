@@ -554,7 +554,7 @@ fun EmailAccountSheet(
                 AuthTextField(
                     value = name,
                     onValueChange = { name = it },
-                    placeholder = "Full name",
+                    placeholder = "Display name",
                 )
                 Spacer(Modifier.height(12.dp))
             }
