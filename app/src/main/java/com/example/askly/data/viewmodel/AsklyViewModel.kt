@@ -8,14 +8,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
+import com.example.askly.data.model.RosterModel
 import com.example.askly.data.repository.AsklyRepository
+import com.example.askly.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
 class AsklyViewModel(
-    private val asklyRepository: AsklyRepository
+    private val asklyRepository: AsklyRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
     private val _questions = mutableStateOf<List<QuestionModel>>(emptyList())
     val questions: State<List<QuestionModel>> = _questions
+
+    private val _classrooms = mutableStateOf<List<ClassroomModel>>(emptyList())
+    private val _rosters = mutableStateOf<List<RosterModel>>(emptyList())
+
+    private val _currentUid = mutableStateOf<String?>(authRepository.currentUid())
+    val currentUid: State<String?> = _currentUid
+
+    var selectedClassroomId by mutableStateOf("")
 
     init {
         getQuestion()

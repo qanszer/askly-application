@@ -3,6 +3,8 @@ package com.example.askly.data.repository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
+import kotlinx.coroutines.tasks.await
+import kotlin.coroutines.cancellation.CancellationException
 
 class AuthRepository () {
     private val auth = FirebaseAuth.getInstance();
@@ -55,8 +57,36 @@ class AuthRepository () {
         return auth.currentUser?.displayName
     }
 
+    // used only for prof accounts
     fun isLogin() : Boolean {
-        return auth.currentUser != null
+        val user = auth.currentUser
+        return user != null && !user.isAnonymous
+    }
+
+    fun currentUid() : String? {
+        return auth.currentUser?.uid
+    }
+
+    suspend fun ensureSignedIn() : String? {
+        auth.currentUser?.let { return it.uid }
+        return try {
+            auth.signInAnonymously().await().user?.uid
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            println("Anonymous sign-in failed: ${e.message}")
+            null
+        }
+    }
+
+    fun addUidListener(
+        onChange: (String?) -> Unit
+    ) : FirebaseAuth.AuthStateListener {
+        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            onChange(firebaseAuth.currentUser?.uid)
+        }
+        auth.addAuthStateListener(listener)
+        return listener
     }
 
     fun googleLoginFunc(
@@ -73,4 +103,6 @@ class AuthRepository () {
                 }
             }
     }
+
+
 }
