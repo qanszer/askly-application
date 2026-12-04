@@ -2,6 +2,7 @@ package com.example.askly.data.repository
 
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
+import com.example.askly.data.model.RosterModel
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import java.util.Date
@@ -153,5 +154,54 @@ class AsklyRepository () {
     }
 
 
+    // ROSTER ================================================
+    suspend fun rosterAdd(roster : RosterModel) {
 
+        val rosterData = hashMapOf(
+            "userId" to roster.userId,
+            "classroomId" to roster.classroomId,
+            "joinedAt" to Date(roster.joinedAt),
+            "sortOrder" to roster.sortOrder,
+            "isBlocked" to roster.isBlocked
+        )
+
+        db.collection("coll_rosters")
+            .document(roster.classroomId + "_" + roster.userId)
+            .set(rosterData)
+            .addOnSuccessListener {
+                print("Roster added successfully")
+            }
+            .addOnFailureListener { error ->
+                print("Roster addition failed: " + error)
+            }
+            .await()
+    }
+
+    suspend fun getRoster(
+        onResult: (List<RosterModel>) -> Unit
+    ) {
+
+        db.collection("coll_rosters")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null) {
+                    println("Listen failed: ${error.message}")
+                    onResult(emptyList())
+                    return@addSnapshotListener
+                }
+
+                if (snapshots != null) {
+                    val roster = snapshots.documents.map { document ->
+                        RosterModel(
+                            userId = document.getString("userId") ?: "",
+                            classroomId = document.getString("classroomId") ?: "",
+                            joinedAt = document
+                                .getTimestamp("joinedAt")?.toDate()?.time ?: 0L,
+                            sortOrder = (document.getLong("sortOrder") ?: 0L).toInt(),
+                            isBlocked = document.getBoolean("isBlocked") ?: false
+                        )
+                    }
+                    onResult(roster)
+                }
+            }
+    }
 }
