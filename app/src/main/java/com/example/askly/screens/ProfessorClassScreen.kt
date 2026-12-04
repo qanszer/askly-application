@@ -204,6 +204,7 @@ fun ProfessorClassScreen (
                     Row(
                         modifier = Modifier
                             .padding(horizontal = 20.dp, vertical = 18.dp)
+                            .padding(bottom = 8.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
@@ -360,16 +361,14 @@ fun ProfessorClassScreen (
                                 // upvote button
                                 Button (
                                     onClick = { },
+                                    enabled = false,
                                     modifier = Modifier.defaultMinSize(
                                         minWidth = 1.dp, minHeight = 1.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(
                                         vertical = 12.dp, horizontal = 14.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme
-                                            .surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme
-                                            .onSurfaceVariant
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     ),
                                 ) {
                                     Column(
@@ -385,6 +384,7 @@ fun ProfessorClassScreen (
                                         Text(
                                             text = "${questionList.upvoteCount}",
                                             style = LocalAsklyTypography.current.count,
+                                            color  = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                 }
@@ -408,29 +408,11 @@ fun ProfessorClassScreen (
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.Bottom
                                     ) {
-                                        Row (
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(50),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                                            ) {
-                                                Text(
-                                                    text = "You",
-                                                    style = LocalAsklyTypography.current.caption,
-                                                    modifier = Modifier.padding(
-                                                        horizontal = 8.dp, vertical = 2.dp
-                                                    ),
-                                                )
-                                            }
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(
-                                                text = "just now",
-                                                style = LocalAsklyTypography.current.caption,
-                                                color  = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
+                                        Text(
+                                            text = "just now",
+                                            style = LocalAsklyTypography.current.caption,
+                                            color  = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                         CompositionLocalProvider(
                                             LocalMinimumInteractiveComponentEnforcement
                                                     provides false

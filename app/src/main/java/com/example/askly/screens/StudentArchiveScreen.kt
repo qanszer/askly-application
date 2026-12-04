@@ -199,6 +199,12 @@ fun StudentArchiveScreen (
                 ) {
                     items(filtered) { questionList ->
 
+                        val upvoteCountLabel = "${questionList.upvoteCount} ${
+                            if (questionList.upvoteCount == 1) "upvote" else "upvotes"
+                        }"
+                        val deletedByMe =
+                            questionList.deletedBy == asklyViewModel.currentUid.value
+
                         // question cards
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -225,34 +231,36 @@ fun StudentArchiveScreen (
                                     Row (
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Surface(
-                                            shape = RoundedCornerShape(50),
-                                            color = MaterialTheme.colorScheme.surfaceVariant,
-                                            contentColor = MaterialTheme.colorScheme.onSurface,
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                modifier = Modifier.padding(
-                                                    horizontal = 8.dp, vertical = 3.dp
-                                                ),
+                                        if (deletedByMe) {
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.Person,
-                                                    contentDescription = "You",
-                                                    tint = MaterialTheme.colorScheme
-                                                        .onSurface,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(2.dp))
-                                                Text(
-                                                    text = "Deleted by you",
-                                                    style = LocalAsklyTypography.current.
-                                                    statLabel,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 8.dp, vertical = 3.dp
+                                                    ),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Person,
+                                                        contentDescription = "You",
+                                                        tint = MaterialTheme.colorScheme
+                                                            .onSurface,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(2.dp))
+                                                    Text(
+                                                        text = "Deleted by you",
+                                                        style = LocalAsklyTypography.current.
+                                                        statLabel,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
                                             }
+                                            Spacer(modifier = Modifier.width(8.dp))
                                         }
-                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "just now",
                                             style = LocalAsklyTypography.current.statLabel,
@@ -287,7 +295,7 @@ fun StudentArchiveScreen (
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = "${questionList.upvoteCount} upvotes",
+                                                text = upvoteCountLabel,
                                                 style = LocalAsklyTypography.current.caption,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

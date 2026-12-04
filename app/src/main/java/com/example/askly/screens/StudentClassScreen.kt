@@ -82,7 +82,7 @@ fun StudentClassScreen (
 
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
-    var selectedSort by remember { mutableStateOf("Top") }
+    var selectedSort by remember { mutableStateOf("Newest") }
 
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter {
@@ -371,6 +371,9 @@ fun StudentClassScreen (
                             mutableStateOf(questionList.questionText)
                         }
 
+                        val hasUpvoted = asklyViewModel.permissionsOf(questionList).hasUpvoted
+                        val isMine = asklyViewModel.permissionsOf(questionList).isAuthor
+
                         // question cards
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -399,10 +402,12 @@ fun StudentClassScreen (
                                     contentPadding = PaddingValues(
                                         vertical = 12.dp, horizontal = 14.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme
-                                            .surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme
-                                            .onSurfaceVariant
+                                        containerColor = if (hasUpvoted)
+                                             MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = if (hasUpvoted)
+                                            MaterialTheme.colorScheme.onPrimary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
                                     ),
                                 ) {
                                     Column(
@@ -411,7 +416,7 @@ fun StudentClassScreen (
                                         Icon(
                                             imageVector = Icons.Default.ArrowUpward,
                                             contentDescription = "Upvote",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+//                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.height(2.dp))
@@ -444,69 +449,73 @@ fun StudentClassScreen (
                                         Row (
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(50),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                                            ) {
-                                                Text(
-                                                    text = "You",
-                                                    style = LocalAsklyTypography.current.caption,
-                                                    modifier = Modifier.padding(
-                                                        horizontal = 8.dp, vertical = 2.dp
-                                                    ),
-                                                )
+                                            if (isMine) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(50),
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                                ) {
+                                                    Text(
+                                                        text = "You",
+                                                        style = LocalAsklyTypography.current.caption,
+                                                        modifier = Modifier.padding(
+                                                            horizontal = 8.dp, vertical = 2.dp
+                                                        ),
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.width(8.dp))
                                             }
-                                            Spacer(modifier = Modifier.width(8.dp))
                                             Text(
                                                 text = "just now",
                                                 style = LocalAsklyTypography.current.caption,
                                                 color  = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                        Row {
-                                            CompositionLocalProvider(
-                                                LocalMinimumInteractiveComponentEnforcement
-                                                        provides false
-                                            ) {
-                                                IconButton(
-                                                    onClick = {
-                                                        navController.navigate(
-                                                            "studentEdit/${questionList
-                                                                .questionId}"
-                                                        )
-                                                    },
-                                                    modifier = Modifier.size(24.dp)
+                                        if (isMine) {
+                                            Row {
+                                                CompositionLocalProvider(
+                                                    LocalMinimumInteractiveComponentEnforcement
+                                                            provides false
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Outlined.Edit,
-                                                        contentDescription = "Edit",
-                                                        tint = MaterialTheme.colorScheme
-                                                            .onSurfaceVariant,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
+                                                    IconButton(
+                                                        onClick = {
+                                                            navController.navigate(
+                                                                "studentEdit/${questionList
+                                                                    .questionId}"
+                                                            )
+                                                        },
+                                                        modifier = Modifier.size(24.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Outlined.Edit,
+                                                            contentDescription = "Edit",
+                                                            tint = MaterialTheme.colorScheme
+                                                                .onSurfaceVariant,
+                                                            modifier = Modifier.size(20.dp)
+                                                        )
+                                                    }
                                                 }
-                                            }
-                                            Spacer(Modifier.width(20.dp))
-                                            CompositionLocalProvider(
-                                                LocalMinimumInteractiveComponentEnforcement
-                                                        provides false
-                                            ) {
-                                                IconButton(
-                                                    onClick = {
-                                                        asklyViewModel.deleteQuestion(
-                                                            questionList.questionId
-                                                        )
-                                                    },
-                                                    modifier = Modifier.size(24.dp)
+                                                Spacer(Modifier.width(20.dp))
+                                                CompositionLocalProvider(
+                                                    LocalMinimumInteractiveComponentEnforcement
+                                                            provides false
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Outlined.Delete,
-                                                        contentDescription = "Delete",
-                                                        tint = MaterialTheme.colorScheme
-                                                            .onSurfaceVariant,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
+                                                    IconButton(
+                                                        onClick = {
+                                                            asklyViewModel.deleteQuestion(
+                                                                questionList.questionId
+                                                            )
+                                                        },
+                                                        modifier = Modifier.size(24.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Outlined.Delete,
+                                                            contentDescription = "Delete",
+                                                            tint = MaterialTheme.colorScheme
+                                                                .onSurfaceVariant,
+                                                            modifier = Modifier.size(20.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
