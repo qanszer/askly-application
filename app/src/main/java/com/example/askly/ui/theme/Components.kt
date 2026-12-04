@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.askly.data.model.ClassroomModel
+import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
@@ -396,6 +398,25 @@ fun SortButton(
             }
         }
     }
+}
+
+val QUESTION_SORTS = listOf("Top", "Lowest", "Newest", "Oldest")
+val CLASSROOM_SORTS = listOf("Newest", "Oldest", "A - Z", "Z - A")
+
+fun List<QuestionModel>.sortedBy(option: String): List<QuestionModel> = when (option) {
+    "Top" -> sortedByDescending { it.upvoteCount }
+    "Lowest" -> sortedBy { it.upvoteCount }
+    "Newest" -> sortedByDescending { it.submittedAt }
+    "Oldest" -> sortedBy { it.submittedAt }
+    else -> this
+}
+
+fun List<ClassroomModel>.sortedBy(option: String): List<ClassroomModel> = when (option) {
+    "Newest" -> sortedByDescending { it.createdAt }
+    "Oldest" -> sortedBy { it.createdAt }
+    "A - Z" -> sortedBy { it.classroomName.lowercase() }
+    "Z - A" -> sortedByDescending { it.classroomName.lowercase() }
+    else -> this
 }
 
 @Composable
