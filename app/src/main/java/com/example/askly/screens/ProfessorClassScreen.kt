@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
@@ -85,6 +85,7 @@ fun ProfessorClassScreen (
     val filtered = questions.filter {
         !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
     }.sortQuestions(selectedSort)
+    val pendingCount = filtered.size ?: 0
 
     val classroom = asklyViewModel.ownedClassrooms.find {
         it.classroomId == asklyViewModel.selectedClassroomId
@@ -280,7 +281,7 @@ fun ProfessorClassScreen (
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "0",
+                            text = "${pendingCount}",
                             style = LocalAsklyTypography.current.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -317,8 +318,8 @@ fun ProfessorClassScreen (
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.DeleteOutline,
-                                    contentDescription = "Delete",
+                                    imageVector = Icons.Outlined.DoneAll,
+                                    contentDescription = "Clear",
                                     tint = MaterialTheme.colorScheme.onBackground,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -377,14 +378,14 @@ fun ProfessorClassScreen (
                                         Icon(
                                             imageVector = Icons.Default.ArrowUpward,
                                             contentDescription = "Upvote",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            tint = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         Text(
                                             text = "${questionList.upvoteCount}",
                                             style = LocalAsklyTypography.current.count,
-                                            color  = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color  = MaterialTheme.colorScheme.onSurface,
                                         )
                                     }
                                 }
@@ -398,7 +399,7 @@ fun ProfessorClassScreen (
                                         text = questionList.questionText,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(start =  16.dp, bottom = 16.dp),
+                                            .padding(start = 16.dp, bottom = 16.dp),
                                         style = LocalAsklyTypography.current.secondary,
                                     )
                                     Row(
@@ -408,11 +409,27 @@ fun ProfessorClassScreen (
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.Bottom
                                     ) {
-                                        Text(
-                                            text = "just now",
-                                            style = LocalAsklyTypography.current.caption,
-                                            color  = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
+                                        Row {
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            ) {
+                                                Text(
+                                                    text = "Question",
+                                                    style = LocalAsklyTypography.current.caption,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 8.dp, vertical = 2.dp
+                                                    ),
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = "just now",
+                                                style = LocalAsklyTypography.current.caption,
+                                                color  = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
                                         CompositionLocalProvider(
                                             LocalMinimumInteractiveComponentEnforcement
                                                     provides false

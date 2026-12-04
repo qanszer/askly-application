@@ -316,7 +316,13 @@ fun StudentClassScreen (
                     CustomChoiceSwitch1(
                         items = listOf("All", "Own"),
                         selectedIndex = selectedIndex,
-                        onItemSelected = { selectedIndex = it }
+                        onItemSelected = { index ->
+                            selectedIndex = index
+                            when (index) {
+                                0 -> {  }
+                                1 -> {  }
+                            }
+                        }
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -407,7 +413,7 @@ fun StudentClassScreen (
                                             else MaterialTheme.colorScheme.surfaceVariant,
                                         contentColor = if (hasUpvoted)
                                             MaterialTheme.colorScheme.onPrimary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        else MaterialTheme.colorScheme.onSurface,
                                     ),
                                 ) {
                                     Column(
@@ -449,22 +455,24 @@ fun StudentClassScreen (
                                         Row (
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            if (isMine) {
-                                                Surface(
-                                                    shape = RoundedCornerShape(50),
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                                ) {
-                                                    Text(
-                                                        text = "You",
-                                                        style = LocalAsklyTypography.current.caption,
-                                                        modifier = Modifier.padding(
-                                                            horizontal = 8.dp, vertical = 2.dp
-                                                        ),
-                                                    )
-                                                }
-                                                Spacer(modifier = Modifier.width(8.dp))
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = if (isMine)
+                                                    MaterialTheme.colorScheme.primary
+                                                    else MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = if (isMine)
+                                                        MaterialTheme.colorScheme.onPrimary
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            ) {
+                                                Text(
+                                                    text = if (isMine) "You" else "Others",
+                                                    style = LocalAsklyTypography.current.caption,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 8.dp, vertical = 2.dp
+                                                    ),
+                                                )
                                             }
+                                            Spacer(modifier = Modifier.width(8.dp))
                                             Text(
                                                 text = "just now",
                                                 style = LocalAsklyTypography.current.caption,
