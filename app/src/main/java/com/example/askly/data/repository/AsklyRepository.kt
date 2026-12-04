@@ -18,13 +18,15 @@ class AsklyRepository () {
             "authorId" to question.authorId,
             "questionText" to question.questionText,
             "submittedAt" to Date(question.submittedAt),
-            "isDeleted" to question.isDeleted
+            "isDeleted" to question.isDeleted,
+            "deletedBy" to question.deletedBy,
+            "upvotedBy" to question.upvotedBy
         )
 
         db.collection("coll_questions")
             .add(question)
             .addOnSuccessListener {
-                print("Question added succesffuly")
+                print("Question added successfully")
             }
             .addOnFailureListener { error ->
                 print("Question addition failed: " + error)
@@ -53,7 +55,10 @@ class AsklyRepository () {
                             questionText = document.getString("questionText") ?: "",
                             submittedAt = document
                                 .getTimestamp("submittedAt")?.toDate()?.time ?: 0L,
-                            isDeleted = document.getBoolean("isDeleted") ?: false
+                            isDeleted = document.getBoolean("isDeleted") ?: false,
+                            deletedBy = document.getString("deletedBy") ?: "",
+                            upvotedBy = (document.get("upvotedBy") as? List<*>)
+                                ?.filterIsInstance<String>() ?: emptyList()
                         )
                     }
                     onResult(questions)
@@ -75,11 +80,16 @@ class AsklyRepository () {
             .await()
     }
 
-    suspend fun questionRemove(question : QuestionModel) {
+    suspend fun questionRemove(question : QuestionModel, uid: String) {
 
         db.collection("coll_questions")
             .document(question.questionId)
-            .update("isDeleted", true)
+            .update(
+                mapOf(
+                    "isDeleted" to true,
+                    "deletedBy" to uid
+                )
+            )
             .addOnSuccessListener {
                 print("Question removed successfully")
             }
@@ -93,7 +103,12 @@ class AsklyRepository () {
 
         db.collection("coll_questions")
             .document(question.questionId)
-            .update("isDeleted", false)
+            .update(
+                mapOf(
+                    "isDeleted" to true,
+                    "deletedBy" to ""
+                )
+            )
             .addOnSuccessListener {
                 print("Question restored successfully")
             }

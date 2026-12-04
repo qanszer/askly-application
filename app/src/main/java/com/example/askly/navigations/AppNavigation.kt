@@ -72,7 +72,7 @@ fun AppNavigation () {
             StudentDashboardScreen(navrouting, asklyViewModel)
         }
         composable("studentJoin") {
-            JoinClassroomScreen(navrouting)
+            JoinClassroomScreen(navrouting, asklyViewModel)
         }
         composable("studentClass") {
             StudentClassScreen(navrouting, asklyViewModel)

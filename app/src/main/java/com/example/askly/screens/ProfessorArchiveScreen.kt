@@ -67,7 +67,10 @@ fun ProfessorArchiveScreen (
     var selectedIndex by remember { mutableStateOf(0) }
 
     val questions = asklyViewModel.questions.value
-    val filtered = questions.filter { it.isDeleted }
+    val filtered = questions.filter {
+        asklyViewModel.permissionsOf(it).canViewInArchive &&
+                it.classroomId == asklyViewModel.selectedClassroomId
+    }
     var questionText by remember { mutableStateOf("") }
 
     Column(

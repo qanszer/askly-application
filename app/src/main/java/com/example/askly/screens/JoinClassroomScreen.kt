@@ -1,6 +1,7 @@
 package com.example.askly.screens
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,13 +50,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("RememberInComposition")
 @Composable
-fun JoinClassroomScreen (navController: NavController) {
+fun JoinClassroomScreen (
+    navController: NavController,
+    asklyViewModel: AsklyViewModel
+) {
     val dimensions = AsklyDimensions.current
     val context = LocalContext.current;
 
@@ -276,7 +281,24 @@ fun JoinClassroomScreen (navController: NavController) {
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                onClick = { navController.navigate("professorDashboard") }
+                onClick = {
+                    asklyViewModel.joinClassroom(codeValues.joinToString("")) {
+                        isSuccess ->
+
+                        if (isSuccess) {
+                            navController.navigate("studentClass")
+                            Toast.makeText(
+                                context, "Classroom successfully joined",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            Toast.makeText(
+                                context, "Classroom not found",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
             ) {
                 Text(
                     text = "Join classroom",

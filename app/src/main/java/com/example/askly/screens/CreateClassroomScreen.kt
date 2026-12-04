@@ -390,7 +390,9 @@ fun CreateClassroomScreen (
                     ),
                     modifier = Modifier.weight(1.7f),
                     onClick = {
-
+                        asklyViewModel.createClassroom(classroomName) {
+                            navController.popBackStack()
+                        }
                     }
                 ) {
                     Text(

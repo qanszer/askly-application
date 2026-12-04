@@ -198,6 +198,7 @@ fun StudentDashboardScreen (
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
+                                classModel.selectedClassroomId = classList.classroomId
                                 navController.navigate("studentClass")
                             },
                             shape = RoundedCornerShape(22.dp),

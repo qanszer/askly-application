@@ -6,9 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.askly.data.QuestionPermissions
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
+import com.example.askly.data.permissionsFor
 import com.example.askly.data.repository.AsklyRepository
 import com.example.askly.data.repository.AuthRepository
 import kotlinx.coroutines.launch
@@ -37,6 +39,7 @@ class AsklyViewModel(
         }
     }
 
+    // QUESTION ==============================================
     fun getQuestion() {
         viewModelScope.launch {
             asklyRepository.getQuestion { result ->
@@ -49,25 +52,32 @@ class AsklyViewModel(
         question: String,
     ) {
         viewModelScope.launch {
-            asklyRepository.questionAdd(
-                QuestionModel(
-                    questionId = "",
-                    classroomId = "",
-                    authorId = "",
-                    questionText = question
+            val uid = authRepository.ensureSignedIn()
+
+            if (uid != null && selectedClassroomId != "") {
+                asklyRepository.questionAdd(
+                    QuestionModel(
+                        questionId = "",
+                        classroomId = selectedClassroomId,
+                        authorId = uid,
+                        questionText = question
+                    )
                 )
-            )
+            }
         }
     }
 
     fun deleteQuestion (questionId: String) {
         viewModelScope.launch {
+            val uid = currentUid.value
             val question = questions.value.find {
                 it.questionId == questionId
             }
 
-            question?.let {
-                asklyRepository.questionRemove(it)
+            if (uid != null && question != null) {
+                if (permissionsOf(question).canDelete) {
+                    asklyRepository.questionRemove(question, uid)
+                }
             }
         }
     }
@@ -78,8 +88,10 @@ class AsklyViewModel(
                 it.questionId == questionId
             }
 
-            question?.let {
-                asklyRepository.questionRestore(it)
+            if (question != null) {
+                if (permissionsOf(question).canRestore) {
+                    asklyRepository.questionRestore(question)
+                }
             }
         }
     }
@@ -89,17 +101,22 @@ class AsklyViewModel(
         text: String
     ) {
         viewModelScope.launch {
-            asklyRepository.questionEdit(
-                QuestionModel(
-                    questionId = id,
-                    questionText = text
-                )
-            )
+            val question = questions.value.find {
+                it.questionId == id
+            }
+
+            if (question != null && text.isNotBlank()) {
+                if (permissionsOf(question).canEdit) {
+                    asklyRepository.questionEdit(
+                        question.copy(questionText = text)
+                    )
+                }
+            }
         }
     }
 
 
-    // CLASSROOM
+    // CLASSROOM ==============================================
     val classroomList: List<ClassroomModel>
         get() {
             val uid = currentUid.value
@@ -122,7 +139,10 @@ class AsklyViewModel(
     }
 
     fun permissionsOf(question: QuestionModel): QuestionPermissions {
-
+        return question.permissionsFor(
+            uid = currentUid.value,
+            isClassroomOwner = isClassroomOwner(question.classroomId)
+        )
     }
 
     fun getClassroom() {
@@ -133,22 +153,65 @@ class AsklyViewModel(
         }
     }
 
+    fun createClassroom(
+        name: String,
+        onDone: () -> Unit
+    ) {
+        viewModelScope.launch {
+            val uid = currentUid.value
 
+            if (uid != null && authRepository.isLogin()) {
+                val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                var code = ""
 
-//    var classroomList by mutableStateOf(
-//        value = listOf(
-//            ClassroomModel(
-//                classroomId = "",
-//                joinCode = "ASDF",
-//                classroomName = "Mobile Development",
-//                ownerId = "a"
-//            ),
-//            ClassroomModel(
-//                classroomId = "",
-//                joinCode = "QWER",
-//                classroomName = "Nihongo",
-//                ownerId = "b"
-//            )
-//        )
-//    )
+                while (code.length < 4 || _classrooms.value.any { it.joinCode == code }) {
+                    code = ""
+                    for (i in 1..4) {
+                        code += letters.random()
+                    }
+                }
+
+                asklyRepository.classroomAdd(
+                    ClassroomModel(
+                        joinCode = code,
+                        classroomName = name,
+                        ownerId = uid
+                    )
+                )
+                onDone()
+            }
+        }
+    }
+
+    fun joinClassroom(
+        code: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            val uid = authRepository.ensureSignedIn()
+            val classroom = _classrooms.value.find {
+                it.joinCode == code.trim().uppercase()
+            }
+
+            if (uid != null && classroom != null) {
+                asklyRepository.rosterAdd(
+                    RosterModel(
+                        userId = uid,
+                        classroomId = classroom.classroomId
+                    )
+                )
+                selectedClassroomId = classroom.classroomId
+                onResult(true)
+            } else onResult(false)
+        }
+    }
+
+    // ROSTER ==============================================
+    fun getRoster() {
+        viewModelScope.launch {
+            asklyRepository.getRoster { result ->
+                _rosters.value = result
+            }
+        }
+    }
 }
