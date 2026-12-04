@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RestartAlt
@@ -54,6 +53,9 @@ import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.CustomChoiceSwitch2
 import com.example.askly.ui.theme.LocalAsklyTypography
+import com.example.askly.ui.theme.QUESTION_SORTS
+import com.example.askly.ui.theme.SortButton
+import com.example.askly.ui.theme.sortQuestions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,11 +68,14 @@ fun ProfessorArchiveScreen (
 
     var selectedIndex by remember { mutableStateOf(0) }
 
+    var showSheet by remember { mutableStateOf(false) }
+    var selectedSort by remember { mutableStateOf("Newest") }
+
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter {
         asklyViewModel.permissionsOf(it).canViewInArchive &&
                 it.classroomId == asklyViewModel.selectedClassroomId
-    }
+    }.sortQuestions(selectedSort)
     var questionText by remember { mutableStateOf("") }
 
     val questionSize = filtered.size ?: 0
@@ -150,35 +155,13 @@ fun ProfessorArchiveScreen (
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Button(
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outline.copy(
-                                alpha = 0.2f
-                            )
-                        ),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = { },
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 2.dp
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FilterList,
-                            contentDescription = "Sort",
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Recently deleted",
-                            style = LocalAsklyTypography.current.captionMedium,
-                        )
-                    }
+                    SortButton(
+                        options = QUESTION_SORTS,
+                        selected = selectedSort,
+                        onSelect = { selectedSort = it },
+                        showSheet = showSheet,
+                        onShowSheetChange = { showSheet = it }
+                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

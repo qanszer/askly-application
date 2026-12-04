@@ -58,7 +58,9 @@ import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.CustomChoiceSwitch1
 import com.example.askly.ui.theme.LocalAsklyTypography
+import com.example.askly.ui.theme.QUESTION_SORTS
 import com.example.askly.ui.theme.SortButton
+import com.example.askly.ui.theme.sortQuestions
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,11 +69,6 @@ fun StudentClassScreen (
     navController: NavController,
     asklyViewModel: AsklyViewModel
 ) {
-    val questions = asklyViewModel.questions.value
-    val filtered = questions.filter {
-        !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
-    }
-
     val context = LocalContext.current;
     val dimensions = AsklyDimensions.current
 
@@ -85,7 +82,12 @@ fun StudentClassScreen (
 
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
-    var selectedSort by remember { mutableStateOf("Newest") }
+    var selectedSort by remember { mutableStateOf("Top") }
+
+    val questions = asklyViewModel.questions.value
+    val filtered = questions.filter {
+        !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
+    }.sortQuestions(selectedSort)
 
     val classroom = asklyViewModel.classroomList.find {
         it.classroomId == asklyViewModel.selectedClassroomId
@@ -321,7 +323,7 @@ fun StudentClassScreen (
                     ) {
                         // sort button
                         SortButton(
-                            options = listOf("Top", "Newest", "Oldest"),
+                            options = QUESTION_SORTS,
                             selected = selectedSort,
                             onSelect = { selectedSort = it },
                             showSheet = showSheet,

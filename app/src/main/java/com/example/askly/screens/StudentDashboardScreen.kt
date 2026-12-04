@@ -49,9 +49,11 @@ import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.CLASSROOM_SORTS
 import com.example.askly.ui.theme.ClassroomIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.SortButton
+import com.example.askly.ui.theme.sortClassrooms
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +68,7 @@ fun StudentDashboardScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
+    val sortedClassrooms = asklyViewModel.classroomList.sortClassrooms(selectedSort)
 
     val classroomSize = asklyViewModel.classroomList.size ?: 0
     val classroomAmountLabel = "$classroomSize ${
@@ -96,7 +99,7 @@ fun StudentDashboardScreen (
                 CompositionLocalProvider(
                     LocalMinimumInteractiveComponentEnforcement provides false) {
                     IconButton(
-                        onClick = { navController.popBackStack() },
+                        onClick = { navController.navigate("menu") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -178,7 +181,7 @@ fun StudentDashboardScreen (
                 ) {
                     // sort button
                     SortButton(
-                        options = listOf("Newest", "Oldest", "A - Z", "Z - A"),
+                        options = CLASSROOM_SORTS,
                         selected = selectedSort,
                         onSelect = { selectedSort = it },
                         showSheet = showSheet,
@@ -196,7 +199,7 @@ fun StudentDashboardScreen (
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(asklyViewModel.classroomList) { classList ->
+                    items(sortedClassrooms) { classList ->
 
                         val questionSize = questions.count {
                             !it.isDeleted && it.classroomId == classList.classroomId
