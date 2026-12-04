@@ -729,3 +729,21 @@ fun ClearAllButton(
         }
     }
 }
+
+fun timeAgo(
+    timestamp: Long,
+    now: Long = System.currentTimeMillis()
+): String {
+    val diff = (now - timestamp).coerceAtLeast(0)
+    val minutes = diff / 60_000
+    val hours = minutes / 60
+    val days = hours / 24
+
+    return when {
+        minutes < 1 -> "just now"
+        minutes < 60 -> "${minutes}m ago"
+        hours < 24 -> "${hours}h ago"
+        days == 1L -> "a day ago"
+        else -> "$days days ago"
+    }
+}
