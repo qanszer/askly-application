@@ -3,6 +3,7 @@ package com.example.askly.data.repository
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import java.util.Date
@@ -236,5 +237,29 @@ class AsklyRepository () {
                     onResult(roster)
                 }
             }
+    }
+
+
+    // UPVOTE ================================================
+    suspend fun upvoteAdd(questionId: String, uid: String) {
+
+        db.collection("coll_questions")
+            .document(questionId)
+            .update("upvotedBy", FieldValue.arrayUnion(uid))
+            .addOnFailureListener { error ->
+                print("Upvote addition failed: " + error)
+            }
+            .await()
+    }
+
+    suspend fun upvoteRemove(questionId: String, uid: String) {
+
+        db.collection("coll_questions")
+            .document(questionId)
+            .update("upvotedBy", FieldValue.arrayRemove(uid))
+            .addOnFailureListener { error ->
+                print("Upvote removal failed: " + error)
+            }
+            .await()
     }
 }

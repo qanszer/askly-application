@@ -229,4 +229,22 @@ class AsklyViewModel(
             }
         }
     }
+
+    // CLASSROOM ==============================================
+    fun toggleUpvote(questionId: String) {
+        viewModelScope.launch {
+            val uid = authRepository.ensureSignedIn()
+            val question = questions.value.find {
+                it.questionId == questionId
+            }
+
+            if (uid != null && question != null) {
+                if (question.upvotedBy.contains(uid)) {
+                    asklyRepository.upvoteRemove(questionId, uid)
+                } else if (permissionsOf(question).canUpvote) {
+                    asklyRepository.upvoteAdd(questionId, uid)
+                }
+            }
+        }
+    }
 }
