@@ -6,21 +6,42 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.askly.data.QuestionPermissions
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
+import com.example.askly.data.model.RosterModel
+import com.example.askly.data.permissionsFor
 import com.example.askly.data.repository.AsklyRepository
+import com.example.askly.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
 class AsklyViewModel(
-    private val asklyRepository: AsklyRepository
+    private val asklyRepository: AsklyRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
     private val _questions = mutableStateOf<List<QuestionModel>>(emptyList())
     val questions: State<List<QuestionModel>> = _questions
 
+    private val _classrooms = mutableStateOf<List<ClassroomModel>>(emptyList())
+    private val _rosters = mutableStateOf<List<RosterModel>>(emptyList())
+
+    private val _currentUid = mutableStateOf<String?>(authRepository.currentUid())
+    val currentUid: State<String?> = _currentUid
+
+    var selectedClassroomId by mutableStateOf("")
+
     init {
-        getQuestion()
+        authRepository.addUidListener { uid ->
+            _currentUid.value = uid
+            if (uid != null) {
+                getQuestion()
+                getClassroom()
+                getRoster()
+            }
+        }
     }
 
+    // QUESTION ==============================================
     fun getQuestion() {
         viewModelScope.launch {
             asklyRepository.getQuestion { result ->
@@ -33,25 +54,32 @@ class AsklyViewModel(
         question: String,
     ) {
         viewModelScope.launch {
-            asklyRepository.questionAdd(
-                QuestionModel(
-                    questionId = "",
-                    classroomId = "",
-                    authorId = "",
-                    questionText = question
+            val uid = authRepository.ensureSignedIn()
+
+            if (uid != null && selectedClassroomId != "") {
+                asklyRepository.questionAdd(
+                    QuestionModel(
+                        questionId = "",
+                        classroomId = selectedClassroomId,
+                        authorId = uid,
+                        questionText = question
+                    )
                 )
-            )
+            }
         }
     }
 
     fun deleteQuestion (questionId: String) {
         viewModelScope.launch {
+            val uid = currentUid.value
             val question = questions.value.find {
                 it.questionId == questionId
             }
 
-            question?.let {
-                asklyRepository.questionRemove(it)
+            if (uid != null && question != null) {
+                if (permissionsOf(question).canDelete) {
+                    asklyRepository.questionRemove(question, uid)
+                }
             }
         }
     }
@@ -62,8 +90,10 @@ class AsklyViewModel(
                 it.questionId == questionId
             }
 
-            question?.let {
-                asklyRepository.questionRestore(it)
+            if (question != null) {
+                if (permissionsOf(question).canRestore) {
+                    asklyRepository.questionRestore(question)
+                }
             }
         }
     }
@@ -73,29 +103,130 @@ class AsklyViewModel(
         text: String
     ) {
         viewModelScope.launch {
-            asklyRepository.questionEdit(
-                QuestionModel(
-                    questionId = id,
-                    questionText = text
-                )
-            )
+            val question = questions.value.find {
+                it.questionId == id
+            }
+
+            if (question != null && text.isNotBlank()) {
+                if (permissionsOf(question).canEdit) {
+                    asklyRepository.questionEdit(
+                        question.copy(questionText = text)
+                    )
+                }
+            }
         }
     }
 
-    var classroomList by mutableStateOf(
-        value = listOf(
-            ClassroomModel(
-                classroomId = "",
-                joinCode = "ASDF",
-                classroomName = "Mobile Development",
-                ownerId = 1
-            ),
-            ClassroomModel(
-                classroomId = "",
-                joinCode = "QWER",
-                classroomName = "Nihongo",
-                ownerId = 1
-            )
+
+    // CLASSROOM ==============================================
+    val classroomList: List<ClassroomModel>
+        get() {
+            val uid = currentUid.value
+
+            if (authRepository.isLogin()) {
+                return _classrooms.value.filter { it.ownerId == uid }
+            }
+
+            val joinedIds = _rosters.value
+                .filter { it.userId == uid }
+                .map { it.classroomId }
+            return _classrooms.value.filter { joinedIds.contains(it.classroomId) }
+        }
+
+    fun isClassroomOwner(classroomId: String): Boolean {
+        val uid = currentUid.value
+        return _classrooms.value.any {
+            it.classroomId == classroomId && it.ownerId == uid
+        }
+    }
+
+    fun permissionsOf(question: QuestionModel): QuestionPermissions {
+        return question.permissionsFor(
+            uid = currentUid.value,
+            isClassroomOwner = isClassroomOwner(question.classroomId)
         )
-    )
+    }
+
+    fun getClassroom() {
+        viewModelScope.launch {
+            asklyRepository.getClassroom { result ->
+                _classrooms.value = result
+            }
+        }
+    }
+
+    fun createClassroom(
+        classroomName: String,
+        professor: String,
+        joinCode: String,
+        onDone: () -> Unit
+    ) {
+        viewModelScope.launch {
+            val uid = currentUid.value
+
+            if (uid != null && authRepository.isLogin()) {
+                var code = joinCode
+
+                if (_classrooms.value.any { it.joinCode == code }) {
+                    code = generateJoinCode()
+                }
+
+                asklyRepository.classroomAdd(
+                    ClassroomModel(
+                        joinCode = code,
+                        classroomName = classroomName,
+                        professorName = professor,
+                        ownerId = uid
+                    )
+                )
+                onDone()
+            }
+        }
+    }
+
+    fun joinClassroom(
+        code: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            val uid = authRepository.ensureSignedIn()
+            val classroom = if (uid != null)
+                asklyRepository.findClassroomByCode(code.trim().uppercase()) else null
+
+            if (uid != null && classroom != null) {
+                try {
+                    asklyRepository.rosterAdd(
+                        RosterModel(userId = uid, classroomId = classroom.classroomId)
+                    )
+                    selectedClassroomId = classroom.classroomId
+                    onResult(true)
+                } catch (e: Exception) {
+                    println("Join failed: ${e.message}")
+                    onResult(false)
+                }
+            } else onResult(false)
+        }
+    }
+
+    fun generateJoinCode(): String {
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        var code = ""
+
+        while (code.length < 4 || _classrooms.value.any { it.joinCode == code }) {
+            code = ""
+            for (i in 1..4) {
+                code += letters.random()
+            }
+        }
+        return code
+    }
+
+    // ROSTER ==============================================
+    fun getRoster() {
+        viewModelScope.launch {
+            asklyRepository.getRoster { result ->
+                _rosters.value = result
+            }
+        }
+    }
 }

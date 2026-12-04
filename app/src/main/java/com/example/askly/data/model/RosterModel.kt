@@ -1,9 +1,9 @@
 package com.example.askly.data.model
 
 data class RosterModel (
-    val userId: Int,
-    val classroomId: Int,
+    val userId: String,
+    val classroomId: String,
     val joinedAt: Long = System.currentTimeMillis(),
-    val sortOrder: Int,
+    val sortOrder: Int = 0,
     val isBlocked: Boolean = false
 )

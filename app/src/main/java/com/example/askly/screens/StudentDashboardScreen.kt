@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
+import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.ClassroomIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
@@ -56,7 +57,8 @@ import com.example.askly.ui.theme.SortButton
 @Composable
 fun StudentDashboardScreen (
     navController: NavController,
-    classModel: AsklyViewModel
+    asklyViewModel: AsklyViewModel,
+    authViewModel: AuthViewModel
 ) {
     val dimensions = AsklyDimensions.current
     val context = LocalContext.current;
@@ -64,6 +66,14 @@ fun StudentDashboardScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
+
+    val classroomSize = asklyViewModel.classroomList.size ?: 0
+    val classroomAmountLabel = "$classroomSize ${
+        if (classroomSize == 1) "classroom"
+        else "classrooms"
+    }"
+
+    val questions = asklyViewModel.questions.value
 
     Column(
         modifier = Modifier
@@ -175,9 +185,9 @@ fun StudentDashboardScreen (
                         onShowSheetChange = { showSheet = it }
                     )
                     Text(
-                        text = "2 Classrooms",
+                        text = classroomAmountLabel,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = LocalAsklyTypography.current.secondary,
+                        style = LocalAsklyTypography.current.footnote,
                     )
                 }
                 Spacer(modifier = Modifier.height(32.dp))
@@ -186,8 +196,14 @@ fun StudentDashboardScreen (
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(classModel.classroomList) {
-                            classList ->
+                    items(asklyViewModel.classroomList) { classList ->
+
+                        val questionSize = questions.count {
+                            !it.isDeleted && it.classroomId == classList.classroomId
+                        }
+                        val questionAmountLabel = "$questionSize ${
+                            if (questionSize == 1) "question" else "questions"
+                        }"
 
                         Card (
                             colors = CardDefaults.cardColors(
@@ -198,12 +214,13 @@ fun StudentDashboardScreen (
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
+                                asklyViewModel.selectedClassroomId = classList.classroomId
                                 navController.navigate("studentClass")
                             },
                             shape = RoundedCornerShape(22.dp),
                             border = BorderStroke(1.dp,
                                 MaterialTheme.colorScheme.outline.copy(
-                                    alpha = 0.2f
+                                    alpha = 0.3f
                                 )),
                             elevation = CardDefaults.cardElevation(
                                 defaultElevation = 2.dp
@@ -228,7 +245,9 @@ fun StudentDashboardScreen (
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "Amado Sapit",
+                                            text = classList.professorName.ifBlank {
+                                                "Unknown professor"
+                                            },
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             style = LocalAsklyTypography.current.footnote,
                                         )
@@ -243,7 +262,7 @@ fun StudentDashboardScreen (
                                             )
                                             Spacer( modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = "0 questions",
+                                                text = questionAmountLabel,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 style = LocalAsklyTypography.current.caption,
                                             )
@@ -262,6 +281,7 @@ fun StudentDashboardScreen (
                 }
             }
 
+            Spacer( modifier = Modifier.height(20.dp))
             // Bottom area
             Button(
                 modifier = Modifier.fillMaxWidth(),

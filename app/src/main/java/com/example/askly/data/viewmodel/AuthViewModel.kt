@@ -44,6 +44,10 @@ class AuthViewModel (
         return repository.getLoginUsername()
     }
 
+    suspend fun ensureSession(): String? {
+        return repository.ensureSignedIn()
+    }
+
     fun googleLogin(
         idToken: String,
         onResult: (Boolean, String) -> Unit

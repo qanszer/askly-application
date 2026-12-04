@@ -1,5 +1,9 @@
 package com.example.askly.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,7 +68,9 @@ fun ProfessorClassScreen (
     asklyViewModel: AsklyViewModel
 ) {
     val questions = asklyViewModel.questions.value
-    val filtered = questions.filter { !it.isDeleted }
+    val filtered = questions.filter {
+        !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
+    }
 
     val context = LocalContext.current
     val dimensions = AsklyDimensions.current
@@ -77,6 +83,11 @@ fun ProfessorClassScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
+
+    val classroom = asklyViewModel.classroomList.find {
+        it.classroomId == asklyViewModel.selectedClassroomId
+    }
+    val joinCode = classroom?.joinCode ?: ""
 
     Column(
         modifier = Modifier
@@ -156,7 +167,7 @@ fun ProfessorClassScreen (
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Mobile Development",
+                        text = classroom?.classroomName ?: "",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = LocalAsklyTypography.current.footnote,
                     )
@@ -205,18 +216,28 @@ fun ProfessorClassScreen (
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Row {
-                                LetterIcon(text = "A")
+                                LetterIcon(text = joinCode.getOrNull(0)?.toString() ?: "")
                                 Spacer(modifier = Modifier.width(6.dp))
-                                LetterIcon(text = "S")
+                                LetterIcon(text = joinCode.getOrNull(1)?.toString() ?: "")
                                 Spacer(modifier = Modifier.width(6.dp))
-                                LetterIcon(text = "D")
+                                LetterIcon(text = joinCode.getOrNull(2)?.toString() ?: "")
                                 Spacer(modifier = Modifier.width(6.dp))
-                                LetterIcon(text = "F")
+                                LetterIcon(text = joinCode.getOrNull(3)?.toString() ?: "")
                             }
                         }
                         Button (
                             onClick = {
-
+                                val clipboard = context.getSystemService(
+                                    Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText(
+                                    "Join code",
+                                    joinCode)
+                                )
+                                Toast.makeText(
+                                    context,
+                                    "Code copied",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             },
                             modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 1.dp),
                             shape = RoundedCornerShape(32.dp),

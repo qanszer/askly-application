@@ -68,7 +68,9 @@ fun StudentClassScreen (
     asklyViewModel: AsklyViewModel
 ) {
     val questions = asklyViewModel.questions.value
-    val filtered = questions.filter { !it.isDeleted }
+    val filtered = questions.filter {
+        !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
+    }
 
     val context = LocalContext.current;
     val dimensions = AsklyDimensions.current
@@ -84,6 +86,10 @@ fun StudentClassScreen (
     var showSheet by remember { mutableStateOf(false) }
     val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
+
+    val classroom = asklyViewModel.classroomList.find {
+        it.classroomId == asklyViewModel.selectedClassroomId
+    }
 
     Column(
         modifier = Modifier
@@ -108,9 +114,7 @@ fun StudentClassScreen (
                     LocalMinimumInteractiveComponentEnforcement provides false
                 ) {
                     IconButton(
-                        onClick = {
-                            navController.popBackStack()
-                        },
+                        onClick = { navController.navigate("studentDashboard") },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -161,7 +165,8 @@ fun StudentClassScreen (
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Mobile Development  •  ASDF",
+                    text = "${classroom?.classroomName ?: ""}  •  " +
+                            (classroom?.joinCode ?: ""),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = LocalAsklyTypography.current.footnote,
                 )

@@ -67,8 +67,17 @@ fun ProfessorArchiveScreen (
     var selectedIndex by remember { mutableStateOf(0) }
 
     val questions = asklyViewModel.questions.value
-    val filtered = questions.filter { it.isDeleted }
+    val filtered = questions.filter {
+        asklyViewModel.permissionsOf(it).canViewInArchive &&
+                it.classroomId == asklyViewModel.selectedClassroomId
+    }
     var questionText by remember { mutableStateOf("") }
+
+    val questionSize = filtered.size ?: 0
+    val questionAmountLabel = "$questionSize ${
+        if (questionSize == 1) "item"
+        else "items"
+    }"
 
     Column(
         modifier = Modifier
@@ -174,7 +183,7 @@ fun ProfessorArchiveScreen (
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "1 Item",
+                            text = questionAmountLabel,
                             style = LocalAsklyTypography.current.footnote,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
