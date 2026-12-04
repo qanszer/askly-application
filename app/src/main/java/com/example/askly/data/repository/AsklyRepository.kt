@@ -1,15 +1,19 @@
 package com.example.askly.data.repository
 
+import android.content.Context
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
+import com.example.askly.data.model.SettingsModel
 import com.example.askly.data.model.UpvoteModel
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import java.util.Date
 
-class AsklyRepository () {
+class AsklyRepository (context: Context) {
     private val db = FirebaseFirestore.getInstance()
+    private val prefs = context.applicationContext
+        .getSharedPreferences("askly_settings", Context.MODE_PRIVATE)
 
     // QUESTION ================================================
     suspend fun questionAdd(question : QuestionModel) {
@@ -336,5 +340,37 @@ class AsklyRepository () {
                     onResult(upvotes)
                 }
             }
+    }
+
+
+    // SETTINGS ================================================
+    fun getSettings(): SettingsModel {
+        val default = SettingsModel()
+
+        return SettingsModel(
+            themeIndex = prefs.getInt(
+                "themeIndex", default.themeIndex),
+            textSizeIndex = prefs.getInt(
+                "textSizeIndex", default.textSizeIndex),
+            sortIndex = prefs.getInt(
+                "sortIndex", default.sortIndex),
+            confirmSingle = prefs.getBoolean(
+                "confirmSingle", default.confirmSingle),
+            confirmMultiple = prefs.getBoolean(
+                "confirmMultiple", default.confirmMultiple),
+            confirmClassrooms = prefs.getBoolean(
+                "confirmClassrooms", default.confirmClassrooms)
+        )
+    }
+
+    fun saveSettings(settings: SettingsModel) {
+        prefs.edit()
+            .putInt("themeIndex", settings.themeIndex)
+            .putInt("textSizeIndex", settings.textSizeIndex)
+            .putInt("sortIndex", settings.sortIndex)
+            .putBoolean("confirmSingle", settings.confirmSingle)
+            .putBoolean("confirmMultiple", settings.confirmMultiple)
+            .putBoolean("confirmClassrooms", settings.confirmClassrooms)
+            .apply()
     }
 }
