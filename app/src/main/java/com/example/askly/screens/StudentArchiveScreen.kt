@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonPin
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -231,36 +232,37 @@ fun StudentArchiveScreen (
                                     Row (
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        if (deletedByMe) {
-                                            Surface(
-                                                shape = RoundedCornerShape(50),
-                                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = MaterialTheme.colorScheme.surfaceVariant,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier.padding(
+                                                    horizontal = 8.dp, vertical = 3.dp
+                                                ),
                                             ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier.padding(
-                                                        horizontal = 8.dp, vertical = 3.dp
-                                                    ),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Outlined.Person,
-                                                        contentDescription = "You",
-                                                        tint = MaterialTheme.colorScheme
-                                                            .onSurface,
-                                                        modifier = Modifier.size(16.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.width(2.dp))
-                                                    Text(
-                                                        text = "Deleted by you",
-                                                        style = LocalAsklyTypography.current.
-                                                        statLabel,
-                                                        fontWeight = FontWeight.SemiBold
-                                                    )
-                                                }
+                                                Icon(
+                                                    imageVector =
+                                                        if (deletedByMe) Icons.Outlined.Person
+                                                        else Icons.Outlined.PersonPin,
+                                                    contentDescription = "You",
+                                                    tint = MaterialTheme.colorScheme
+                                                        .onSurface,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(2.dp))
+                                                Text(
+                                                    text = if (deletedByMe) "Deleted by you"
+                                                        else "Deleted by professor",
+                                                    style = LocalAsklyTypography.current.
+                                                    statLabel,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
                                             }
-                                            Spacer(modifier = Modifier.width(8.dp))
                                         }
+                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "just now",
                                             style = LocalAsklyTypography.current.statLabel,
@@ -303,36 +305,38 @@ fun StudentArchiveScreen (
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Button(
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor =
-                                                        MaterialTheme.colorScheme.surfaceVariant,
-                                                    contentColor =
-                                                        MaterialTheme.colorScheme.onSurface
-                                                ),
-                                                onClick = {
-                                                    asklyViewModel.restoreQuestion(
-                                                        questionList.questionId
+                                            if (deletedByMe) {
+                                                Button(
+                                                    colors = ButtonDefaults.buttonColors(
+                                                        containerColor =
+                                                            MaterialTheme.colorScheme.surfaceVariant,
+                                                        contentColor =
+                                                            MaterialTheme.colorScheme.onSurface
+                                                    ),
+                                                    onClick = {
+                                                        asklyViewModel.restoreQuestion(
+                                                            questionList.questionId
+                                                        )
+                                                    },
+                                                    modifier = Modifier.height(36.dp),
+                                                    contentPadding = PaddingValues(horizontal = 14.dp),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.RestartAlt,
+                                                        contentDescription = "Restore",
+                                                        tint = MaterialTheme.colorScheme
+                                                            .onSurface,
+                                                        modifier = Modifier.size(20.dp)
                                                     )
-                                                },
-                                                modifier = Modifier.height(36.dp),
-                                                contentPadding = PaddingValues(horizontal = 14.dp),
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.RestartAlt,
-                                                    contentDescription = "Restore",
-                                                    tint = MaterialTheme.colorScheme
-                                                        .onSurface,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = "Restore",
-                                                    style = LocalAsklyTypography.current.
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = "Restore",
+                                                        style = LocalAsklyTypography.current.
                                                         captionMedium,
-                                                )
+                                                    )
+                                                }
+                                                Spacer(Modifier.width(10.dp))
                                             }
-                                            Spacer(Modifier.width(10.dp))
                                             CompositionLocalProvider(
                                                 LocalMinimumInteractiveComponentEnforcement
                                                         provides false
