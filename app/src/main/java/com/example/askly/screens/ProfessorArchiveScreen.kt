@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
-import com.example.askly.ui.theme.CustomChoiceSwitch2
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
 import com.example.askly.ui.theme.SortButton
@@ -71,9 +71,12 @@ fun ProfessorArchiveScreen (
     var showSheet by remember { mutableStateOf(false) }
     var selectedSort by remember { mutableStateOf("Newest") }
 
+    val uid = asklyViewModel.currentUid.value
+
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter {
         asklyViewModel.permissionsOf(it).canViewInArchive &&
+                it.deletedBy == uid &&
                 it.classroomId == asklyViewModel.selectedClassroomId
     }.sortQuestions(selectedSort)
     var questionText by remember { mutableStateOf("") }
@@ -95,10 +98,10 @@ fun ProfessorArchiveScreen (
                 .padding(horizontal = 10.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             CompositionLocalProvider(
-                LocalMinimumInteractiveComponentEnforcement provides false
-            ) {
+                LocalMinimumInteractiveComponentEnforcement provides false) {
                 IconButton(
                     onClick = { navController.popBackStack() },
                     modifier = Modifier.size(48.dp)
@@ -108,6 +111,17 @@ fun ProfessorArchiveScreen (
                         contentDescription = "Back",
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(16.dp)
+                    )
+                }
+                IconButton(
+                    onClick = { navController.navigate("settings") },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
@@ -144,12 +158,6 @@ fun ProfessorArchiveScreen (
                     .padding(top = 18.dp),
                 verticalArrangement = Arrangement.Top,
             ) {
-                CustomChoiceSwitch2(
-                    items = listOf("All", "Deleted by me", "By students"),
-                    selectedIndex = selectedIndex,
-                    onItemSelected = { selectedIndex = it },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -191,7 +199,7 @@ fun ProfessorArchiveScreen (
                 }
                 LazyColumn(
                     modifier = Modifier
-                        .padding(top = 36.dp)
+                        .padding(top = 26.dp)
                         .fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -202,6 +210,7 @@ fun ProfessorArchiveScreen (
                         val upvoteCountLabel = "${questionList.upvoteCount} ${
                             if (questionList.upvoteCount == 1) "upvote" else "upvotes"
                         }"
+                        val isMine = asklyViewModel.permissionsOf(questionList).canViewInArchive
 
                         // question cards
                         Surface(
@@ -229,34 +238,36 @@ fun ProfessorArchiveScreen (
                                     Row (
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Surface(
-                                            shape = RoundedCornerShape(50),
-                                            color = MaterialTheme.colorScheme.surfaceVariant,
-                                            contentColor = MaterialTheme.colorScheme.onSurface,
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                modifier = Modifier.padding(
-                                                    horizontal = 8.dp, vertical = 3.dp
-                                                ),
+                                        if (isMine) {
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.Person,
-                                                    contentDescription = "You",
-                                                    tint = MaterialTheme.colorScheme
-                                                        .onSurface,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(2.dp))
-                                                Text(
-                                                    text = "Deleted by you",
-                                                    style = LocalAsklyTypography.current.
-                                                    statLabel,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 8.dp, vertical = 3.dp
+                                                    ),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Person,
+                                                        contentDescription = "You",
+                                                        tint = MaterialTheme.colorScheme
+                                                            .onSurface,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(2.dp))
+                                                    Text(
+                                                        text = "Deleted by you",
+                                                        style = LocalAsklyTypography.current.
+                                                        statLabel,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
                                             }
+                                            Spacer(modifier = Modifier.width(8.dp))
                                         }
-                                        Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "just now",
                                             style = LocalAsklyTypography.current.statLabel,

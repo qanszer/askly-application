@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.outlined.Book
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.BottomSheetDefaults
@@ -554,7 +556,7 @@ fun EmailAccountSheet(
                 AuthTextField(
                     value = name,
                     onValueChange = { name = it },
-                    placeholder = "Full name",
+                    placeholder = "Display name",
                 )
                 Spacer(Modifier.height(12.dp))
             }
@@ -609,6 +611,121 @@ fun EmailAccountSheet(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ClearAllButton(
+    showSheet: Boolean,
+    onShowSheetChange: (Boolean) -> Unit,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val scope = rememberCoroutineScope()
+
+    Button(
+        modifier = Modifier
+            .fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        onClick = { onShowSheetChange(true) },
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 1.dp
+        )
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Inventory2,
+                contentDescription = "Clear",
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = "Clear all questions",
+                style = LocalAsklyTypography.current.label,
+                modifier = Modifier.padding(8.dp)
+            )
+        }
+    }
+
+    if (showSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { onShowSheetChange(false) },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+            ) {
+                Text(
+                    text = "Clear all questions?",
+                    style = LocalAsklyTypography.current.sectionTitle,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "They move to the archive, where you can restore them if needed.",
+                    style = LocalAsklyTypography.current.footnote,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                alpha = 0.4f
+                            )
+                        ),
+                        modifier = Modifier.weight(0.9f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        onClick = {
+                            onShowSheetChange(false)
+                        }
+                    ) {
+                        Text(
+                            text = "Cancel",
+                            style = LocalAsklyTypography.current.label,
+                            modifier = Modifier.padding(6.dp)
+                        )
+                    }
+                    Button(
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        modifier = Modifier.weight(1.6f),
+                        onClick = {
+                            onConfirm()
+                            onShowSheetChange(false)
+                        }
+                    ) {
+                        Text(
+                            text = "Clear",
+                            style = LocalAsklyTypography.current.label,
+                            modifier = Modifier.padding(6.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 }

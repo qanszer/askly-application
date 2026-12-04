@@ -1,13 +1,17 @@
 package com.example.askly.data.repository
 
+import com.example.askly.data.model.UserModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import java.util.Date
 import kotlin.coroutines.cancellation.CancellationException
 
 class AuthRepository () {
-    private val auth = FirebaseAuth.getInstance();
+    private val auth = FirebaseAuth.getInstance()
+    private val db = FirebaseFirestore.getInstance()
 
     fun registrationFunc (
         name: String,
@@ -18,6 +22,16 @@ class AuthRepository () {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener { result ->
                 if (result.isSuccessful) {
+                    val firebaseUser = result.result?.user
+                    if (firebaseUser != null) {
+                        userAdd(
+                            UserModel(
+                                userId = firebaseUser.uid,
+                                email = email
+                            )
+                        )
+                    }
+
                     val profile = UserProfileChangeRequest.Builder()
                         .setDisplayName(name)
                         .build()
@@ -97,11 +111,44 @@ class AuthRepository () {
         auth.signInWithCredential(credential)
             .addOnCompleteListener { result ->
                 if (result.isSuccessful) {
+                    val firebaseUser = result.result?.user
+                    if (firebaseUser != null) {
+                        val fullName = firebaseUser.displayName ?: ""
+                        userAdd(
+                            UserModel(
+                                userId = firebaseUser.uid,
+                                email = firebaseUser.email ?: ""
+                            )
+                        )
+                    }
                     onResult(true, "Login successful")
                 } else {
                     onResult(false, result.exception?.message ?: "Google login failed")
                 }
             }
+    }
+
+    private fun userAdd(user: UserModel) {
+
+        val userData = hashMapOf(
+            "email" to user.email,
+            "isAnonymous" to user.isAnonymous,
+            "createdAt" to Date(user.createdAt)
+        )
+
+        val ref = db.collection("coll_users").document(user.userId)
+
+        ref.get().addOnSuccessListener { doc ->
+            if (!doc.exists()) {
+                ref.set(userData)
+                    .addOnSuccessListener {
+                        print("User added successfully")
+                    }
+                    .addOnFailureListener { error ->
+                        print("User addition failed: " + error)
+                    }
+            }
+        }
     }
 
 

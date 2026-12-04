@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.ClearAllButton
 import com.example.askly.ui.theme.LetterIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
@@ -77,14 +77,16 @@ fun ProfessorClassScreen (
     var questionText by remember { mutableStateOf("") }
     val maxCharacters = 250
 
-    var showSheet by remember { mutableStateOf(false) }
-    val blurRadius = if (showSheet) 4.dp else 0.dp
+    var showSortSheet by remember { mutableStateOf(false) }
+    var showClearSheet by remember { mutableStateOf(false) }
+    val blurRadius = if (showSortSheet || showClearSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Top") }
 
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter {
         !it.isDeleted && it.classroomId == asklyViewModel.selectedClassroomId
     }.sortQuestions(selectedSort)
+    val pendingCount = filtered.size ?: 0
 
     val classroom = asklyViewModel.ownedClassrooms.find {
         it.classroomId == asklyViewModel.selectedClassroomId
@@ -185,6 +187,7 @@ fun ProfessorClassScreen (
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f)
                     .padding(top = 30.dp),
                 verticalArrangement = Arrangement.Top,
             ) {
@@ -204,6 +207,7 @@ fun ProfessorClassScreen (
                     Row(
                         modifier = Modifier
                             .padding(horizontal = 20.dp, vertical = 18.dp)
+                            .padding(bottom = 8.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
@@ -279,7 +283,7 @@ fun ProfessorClassScreen (
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "0",
+                            text = "${pendingCount}",
                             style = LocalAsklyTypography.current.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -290,8 +294,8 @@ fun ProfessorClassScreen (
                             options = QUESTION_SORTS,
                             selected = selectedSort,
                             onSelect = { selectedSort = it },
-                            showSheet = showSheet,
-                            onShowSheetChange = { showSheet = it }
+                            showSheet = showSortSheet,
+                            onShowSheetChange = { showSortSheet = it }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         // clear all questions button
@@ -312,21 +316,10 @@ fun ProfessorClassScreen (
                                 defaultElevation = 2.dp
                             )
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.DeleteOutline,
-                                    contentDescription = "Delete",
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Clear All",
-                                    style = LocalAsklyTypography.current.captionMedium,
-                                )
-                            }
+                            Text(
+                                text = "Select",
+                                style = LocalAsklyTypography.current.captionMedium,
+                            )
                         }
                     }
                 }
@@ -360,16 +353,14 @@ fun ProfessorClassScreen (
                                 // upvote button
                                 Button (
                                     onClick = { },
+                                    enabled = false,
                                     modifier = Modifier.defaultMinSize(
                                         minWidth = 1.dp, minHeight = 1.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     contentPadding = PaddingValues(
                                         vertical = 12.dp, horizontal = 14.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme
-                                            .surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme
-                                            .onSurfaceVariant
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     ),
                                 ) {
                                     Column(
@@ -378,13 +369,14 @@ fun ProfessorClassScreen (
                                         Icon(
                                             imageVector = Icons.Default.ArrowUpward,
                                             contentDescription = "Upvote",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            tint = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.height(2.dp))
                                         Text(
                                             text = "${questionList.upvoteCount}",
                                             style = LocalAsklyTypography.current.count,
+                                            color  = MaterialTheme.colorScheme.onSurface,
                                         )
                                     }
                                 }
@@ -398,7 +390,7 @@ fun ProfessorClassScreen (
                                         text = questionList.questionText,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(start =  16.dp, bottom = 16.dp),
+                                            .padding(start = 16.dp, bottom = 16.dp),
                                         style = LocalAsklyTypography.current.secondary,
                                     )
                                     Row(
@@ -408,16 +400,14 @@ fun ProfessorClassScreen (
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.Bottom
                                     ) {
-                                        Row (
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
+                                        Row {
                                             Surface(
                                                 shape = RoundedCornerShape(50),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                             ) {
                                                 Text(
-                                                    text = "You",
+                                                    text = "Question",
                                                     style = LocalAsklyTypography.current.caption,
                                                     modifier = Modifier.padding(
                                                         horizontal = 8.dp, vertical = 2.dp
@@ -459,7 +449,21 @@ fun ProfessorClassScreen (
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+
+            // Bottom area
+            Row(
+                modifier = Modifier.padding(top = 20.dp, bottom = 10.dp)
+            ) {
+                ClearAllButton(
+                    showSheet = showClearSheet,
+                    onShowSheetChange = { showClearSheet = it },
+                    onConfirm = {
+                        filtered.toList().forEach {
+                            asklyViewModel.deleteQuestion(it.questionId)
+                        }
+                    }
+                )
+            }
         }
     }
 }

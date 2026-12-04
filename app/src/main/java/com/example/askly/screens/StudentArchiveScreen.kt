@@ -25,7 +25,9 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonPin
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,10 +97,10 @@ fun StudentArchiveScreen (
                 .padding(horizontal = 10.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             CompositionLocalProvider(
-                LocalMinimumInteractiveComponentEnforcement provides false
-            ) {
+                LocalMinimumInteractiveComponentEnforcement provides false) {
                 IconButton(
                     onClick = { navController.popBackStack() },
                     modifier = Modifier.size(48.dp)
@@ -108,6 +110,17 @@ fun StudentArchiveScreen (
                         contentDescription = "Back",
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(16.dp)
+                    )
+                }
+                IconButton(
+                    onClick = { navController.navigate("settings") },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
@@ -199,6 +212,12 @@ fun StudentArchiveScreen (
                 ) {
                     items(filtered) { questionList ->
 
+                        val upvoteCountLabel = "${questionList.upvoteCount} ${
+                            if (questionList.upvoteCount == 1) "upvote" else "upvotes"
+                        }"
+                        val deletedByMe =
+                            questionList.deletedBy == asklyViewModel.currentUid.value
+
                         // question cards
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -237,7 +256,9 @@ fun StudentArchiveScreen (
                                                 ),
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Outlined.Person,
+                                                    imageVector =
+                                                        if (deletedByMe) Icons.Outlined.Person
+                                                        else Icons.Outlined.PersonPin,
                                                     contentDescription = "You",
                                                     tint = MaterialTheme.colorScheme
                                                         .onSurface,
@@ -245,7 +266,8 @@ fun StudentArchiveScreen (
                                                 )
                                                 Spacer(modifier = Modifier.width(2.dp))
                                                 Text(
-                                                    text = "Deleted by you",
+                                                    text = if (deletedByMe) "Deleted by you"
+                                                        else "Deleted by professor",
                                                     style = LocalAsklyTypography.current.
                                                     statLabel,
                                                     fontWeight = FontWeight.SemiBold
@@ -287,7 +309,7 @@ fun StudentArchiveScreen (
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = "${questionList.upvoteCount} upvotes",
+                                                text = upvoteCountLabel,
                                                 style = LocalAsklyTypography.current.caption,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -295,36 +317,38 @@ fun StudentArchiveScreen (
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Button(
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor =
-                                                        MaterialTheme.colorScheme.surfaceVariant,
-                                                    contentColor =
-                                                        MaterialTheme.colorScheme.onSurface
-                                                ),
-                                                onClick = {
-                                                    asklyViewModel.restoreQuestion(
-                                                        questionList.questionId
+                                            if (deletedByMe) {
+                                                Button(
+                                                    colors = ButtonDefaults.buttonColors(
+                                                        containerColor =
+                                                            MaterialTheme.colorScheme.surfaceVariant,
+                                                        contentColor =
+                                                            MaterialTheme.colorScheme.onSurface
+                                                    ),
+                                                    onClick = {
+                                                        asklyViewModel.restoreQuestion(
+                                                            questionList.questionId
+                                                        )
+                                                    },
+                                                    modifier = Modifier.height(36.dp),
+                                                    contentPadding = PaddingValues(horizontal = 14.dp),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.RestartAlt,
+                                                        contentDescription = "Restore",
+                                                        tint = MaterialTheme.colorScheme
+                                                            .onSurface,
+                                                        modifier = Modifier.size(20.dp)
                                                     )
-                                                },
-                                                modifier = Modifier.height(36.dp),
-                                                contentPadding = PaddingValues(horizontal = 14.dp),
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Outlined.RestartAlt,
-                                                    contentDescription = "Restore",
-                                                    tint = MaterialTheme.colorScheme
-                                                        .onSurface,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = "Restore",
-                                                    style = LocalAsklyTypography.current.
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = "Restore",
+                                                        style = LocalAsklyTypography.current.
                                                         captionMedium,
-                                                )
+                                                    )
+                                                }
+                                                Spacer(Modifier.width(10.dp))
                                             }
-                                            Spacer(Modifier.width(10.dp))
                                             CompositionLocalProvider(
                                                 LocalMinimumInteractiveComponentEnforcement
                                                         provides false

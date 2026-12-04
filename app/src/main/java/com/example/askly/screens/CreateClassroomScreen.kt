@@ -269,7 +269,7 @@ fun CreateClassroomScreen (
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                             alpha = 0.6f
                         )
-                    ) },
+                    )},
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     textStyle = LocalAsklyTypography.current.label,
