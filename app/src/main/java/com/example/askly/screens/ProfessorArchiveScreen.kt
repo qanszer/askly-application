@@ -1,8 +1,6 @@
 package com.example.askly.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -23,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Settings
@@ -37,7 +34,6 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -73,6 +70,7 @@ fun ProfessorArchiveScreen (
     var selectedIndex by remember { mutableStateOf(0) }
 
     var showSheet by remember { mutableStateOf(false) }
+    val blurRadius = if (showSheet) 4.dp else 0.dp
     var selectedSort by remember { mutableStateOf("Newest") }
 
     val uid = asklyViewModel.currentUid.value
@@ -103,6 +101,7 @@ fun ProfessorArchiveScreen (
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
+            .blur(blurRadius)
     ) {
         // Custom top bar
         Row(
@@ -189,23 +188,6 @@ fun ProfessorArchiveScreen (
                             text = questionAmountLabel,
                             style = LocalAsklyTypography.current.footnote,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        VerticalDivider(
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp)
-                                .height(16.dp),
-                            thickness = 1.dp,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        Text(
-                            text = "Empty",
-                            style = LocalAsklyTypography.current.chip,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                            ) {
-
-                            }
                         )
                     }
                 }
@@ -352,28 +334,6 @@ fun ProfessorArchiveScreen (
                                                     style = LocalAsklyTypography.current.
                                                         captionMedium,
                                                 )
-                                            }
-                                            Spacer(Modifier.width(10.dp))
-                                            CompositionLocalProvider(
-                                                LocalMinimumInteractiveComponentEnforcement
-                                                        provides false
-                                            ) {
-                                                IconButton(
-                                                    onClick = {
-                                                        asklyViewModel.deleteQuestion(
-                                                            questionList.questionId
-                                                        )
-                                                    },
-                                                    modifier = Modifier.size(24.dp)
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Outlined.Delete,
-                                                        contentDescription = "Delete",
-                                                        tint = MaterialTheme.colorScheme
-                                                            .onSurfaceVariant,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
-                                                }
                                             }
                                         }
                                     }

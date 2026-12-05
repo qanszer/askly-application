@@ -617,15 +617,97 @@ fun EmailAccountSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+fun ConfirmSheet(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle() }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        ) {
+            Text(
+                text = title,
+                style = LocalAsklyTypography.current.sectionTitle,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = message,
+                style = LocalAsklyTypography.current.footnote,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = 0.4f
+                        )
+                    ),
+                    modifier = Modifier.weight(0.9f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    onClick = {
+                        onDismiss()
+                    }
+                ) {
+                    Text(
+                        text = "Cancel",
+                        style = LocalAsklyTypography.current.label,
+                        modifier = Modifier.padding(6.dp)
+                    )
+                }
+                Button(
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.weight(1.6f),
+                    onClick = {
+                        onConfirm()
+                        onDismiss()
+                    }
+                ) {
+                    Text(
+                        text = confirmLabel,
+                        style = LocalAsklyTypography.current.label,
+                        modifier = Modifier.padding(6.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun ClearAllButton(
     showSheet: Boolean,
     onShowSheetChange: (Boolean) -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
+    askConfirmation: Boolean = true,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    val scope = rememberCoroutineScope()
-
     Button(
         modifier = Modifier
             .fillMaxWidth(),
@@ -633,7 +715,10 @@ fun ClearAllButton(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        onClick = { onShowSheetChange(true) },
+        onClick = {
+            if (askConfirmation) onShowSheetChange(true)
+            else onConfirm()
+        },
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 1.dp
         )
@@ -655,78 +740,13 @@ fun ClearAllButton(
     }
 
     if (showSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { onShowSheetChange(false) },
-            sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            dragHandle = { BottomSheetDefaults.DragHandle() }
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp),
-            ) {
-                Text(
-                    text = "Clear all questions?",
-                    style = LocalAsklyTypography.current.sectionTitle,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "They move to the archive, where you can restore them if needed.",
-                    style = LocalAsklyTypography.current.footnote,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                alpha = 0.4f
-                            )
-                        ),
-                        modifier = Modifier.weight(0.9f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = {
-                            onShowSheetChange(false)
-                        }
-                    ) {
-                        Text(
-                            text = "Cancel",
-                            style = LocalAsklyTypography.current.label,
-                            modifier = Modifier.padding(6.dp)
-                        )
-                    }
-                    Button(
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        modifier = Modifier.weight(1.6f),
-                        onClick = {
-                            onConfirm()
-                            onShowSheetChange(false)
-                        }
-                    ) {
-                        Text(
-                            text = "Clear",
-                            style = LocalAsklyTypography.current.label,
-                            modifier = Modifier.padding(6.dp)
-                        )
-                    }
-                }
-            }
-        }
+        ConfirmSheet(
+            title = "Clear all questions?",
+            message = "They move to the archive, where you can restore them if needed.",
+            confirmLabel = "Clear",
+            onConfirm = onConfirm,
+            onDismiss = { onShowSheetChange(false) }
+        )
     }
 }
 

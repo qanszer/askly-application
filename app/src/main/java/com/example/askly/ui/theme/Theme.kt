@@ -1,5 +1,6 @@
 package com.example.askly.ui.theme
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -10,8 +11,11 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
     background = DarkBackground,
@@ -45,6 +49,12 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = LightRing
 )
 
+enum class ThemeSetting {
+    System,
+    Light,
+    Dark
+}
+
 object AsklyDimensions {
     val current: Dimensions
         @Composable get() = LocalDimensions.current
@@ -52,8 +62,13 @@ object AsklyDimensions {
 
 @Composable
 fun AsklyTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
+    themeSetting: ThemeSetting = ThemeSetting.System,
+    fontSize: FontSizeSetting = FontSizeSetting.Medium,
+    darkTheme: Boolean = when (themeSetting) {
+        ThemeSetting.System -> isSystemInDarkTheme()
+        ThemeSetting.Light -> false
+        ThemeSetting.Dark -> true
+    },
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -67,7 +82,22 @@ fun AsklyTheme(
         else -> LightColorScheme
     }
 
-    CompositionLocalProvider(LocalDimensions provides remember { Dimensions() }) {
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+
+    CompositionLocalProvider(
+        LocalDimensions provides remember { Dimensions() },
+        LocalAsklyTypography provides remember(fontSize) {
+            asklyTypography(fontSize)
+        }
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography

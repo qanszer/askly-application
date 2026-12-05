@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.ConfirmSheet
 import com.example.askly.ui.theme.CustomChoiceSwitch1
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
@@ -85,8 +86,11 @@ fun StudentClassScreen (
     val progress = questionText.length / maxCharacters.toFloat()
 
     var showSheet by remember { mutableStateOf(false) }
-    val blurRadius = if (showSheet) 4.dp else 0.dp
-    var selectedSort by remember { mutableStateOf("Newest") }
+    var pendingDeleteId by remember { mutableStateOf<String?>(null) }
+    val blurRadius = if (showSheet || pendingDeleteId != null) 4.dp else 0.dp
+
+    val settings = asklyViewModel.settings.value
+    var selectedSort by remember { mutableStateOf(settings.defaultSort) }
 
     val showOwnOnly = selectedIndex == 1
     val currentUid = asklyViewModel.currentUid.value
@@ -528,9 +532,14 @@ fun StudentClassScreen (
                                                 ) {
                                                     IconButton(
                                                         onClick = {
-                                                            asklyViewModel.deleteQuestion(
-                                                                questionList.questionId
-                                                            )
+                                                            if (settings.confirmSingle) {
+                                                                pendingDeleteId =
+                                                                    questionList.questionId
+                                                            } else {
+                                                                asklyViewModel.deleteQuestion(
+                                                                    questionList.questionId
+                                                                )
+                                                            }
                                                         },
                                                         modifier = Modifier.size(24.dp)
                                                     ) {
@@ -554,6 +563,16 @@ fun StudentClassScreen (
             }
             Spacer(modifier = Modifier.height(30.dp))
         }
+    }
+
+    pendingDeleteId?.let { id ->
+        ConfirmSheet(
+            title = "Delete this question?",
+            message = "It moves to the archive, where you can restore it if needed.",
+            confirmLabel = "Delete",
+            onConfirm = { asklyViewModel.deleteQuestion(id) },
+            onDismiss = { pendingDeleteId = null }
+        )
     }
 }
 

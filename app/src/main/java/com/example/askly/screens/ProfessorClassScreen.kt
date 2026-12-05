@@ -59,6 +59,7 @@ import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.ClearAllButton
+import com.example.askly.ui.theme.ConfirmSheet
 import com.example.askly.ui.theme.LetterIcon
 import com.example.askly.ui.theme.LocalAsklyTypography
 import com.example.askly.ui.theme.QUESTION_SORTS
@@ -83,8 +84,12 @@ fun ProfessorClassScreen (
 
     var showSortSheet by remember { mutableStateOf(false) }
     var showClearSheet by remember { mutableStateOf(false) }
-    val blurRadius = if (showSortSheet || showClearSheet) 4.dp else 0.dp
-    var selectedSort by remember { mutableStateOf("Top") }
+    var pendingDeleteId by remember { mutableStateOf<String?>(null) }
+    val blurRadius = if (showSortSheet || showClearSheet || pendingDeleteId != null) 4.dp
+    else 0.dp
+
+    val settings = asklyViewModel.settings.value
+    var selectedSort by remember { mutableStateOf(settings.defaultSort) }
 
     val questions = asklyViewModel.questions.value
     val filtered = questions.filter {
@@ -127,9 +132,7 @@ fun ProfessorClassScreen (
                     LocalMinimumInteractiveComponentEnforcement provides false
                 ) {
                     IconButton(
-                        onClick = {
-                            navController.popBackStack()
-                        },
+                        onClick = { navController.popBackStack() },
                         modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
@@ -441,9 +444,13 @@ fun ProfessorClassScreen (
                                         ) {
                                             IconButton(
                                                 onClick = {
-                                                    asklyViewModel.deleteQuestion(
-                                                        questionList.questionId
-                                                    )
+                                                    if (settings.confirmSingle) {
+                                                        pendingDeleteId = questionList.questionId
+                                                    } else {
+                                                        asklyViewModel.deleteQuestion(
+                                                            questionList.questionId
+                                                        )
+                                                    }
                                                 },
                                                 modifier = Modifier.size(24.dp)
                                             ) {
@@ -479,5 +486,15 @@ fun ProfessorClassScreen (
                 )
             }
         }
+    }
+
+    pendingDeleteId?.let { id ->
+        ConfirmSheet(
+            title = "Delete this question?",
+            message = "It moves to the archive, where you can restore it if needed.",
+            confirmLabel = "Delete",
+            onConfirm = { asklyViewModel.deleteQuestion(id) },
+            onDismiss = { pendingDeleteId = null }
+        )
     }
 }

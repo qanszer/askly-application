@@ -1,8 +1,6 @@
 package com.example.askly.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,18 +14,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ScreenSearchDesktop
 import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -55,9 +52,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.askly.data.ClassroomPermissions
+import com.example.askly.data.model.SettingsModel
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.ConfirmSheet
 import com.example.askly.ui.theme.CustomChoiceSwitch2
 import com.example.askly.ui.theme.CustomChoiceSwitch3
 import com.example.askly.ui.theme.LocalAsklyTypography
@@ -73,15 +73,38 @@ fun SettingsScreen (
     val context = LocalContext.current
     val dimensions = AsklyDimensions.current
 
-    var selectedIndexTheme by remember { mutableStateOf(0) }
-    var selectedIndexText by remember { mutableStateOf(1) }
-    var selectedIndexSort by remember { mutableStateOf(1) }
-
-    var selectedIndexSingle by remember { mutableStateOf(false) }
-    var selectedIndexMultiple by remember { mutableStateOf(true) }
-    var selectedIndexClassrooms by remember { mutableStateOf(true) }
+    val settings = asklyViewModel.settings.value
 
     var count by remember { mutableIntStateOf(10) }
+
+    val openedFromClass = remember {
+        navController.previousBackStackEntry?.destination?.route in listOf(
+            "professorClass", "professorArchive", "studentClass", "studentArchive"
+        )
+    }
+    val classroom = asklyViewModel.selectedClassroom
+    val classroomPermissions = if (openedFromClass && classroom != null)
+        asklyViewModel.permissionsOf(classroom)
+    else ClassroomPermissions()
+    var showClassroomSheet by remember { mutableStateOf(false) }
+
+    fun removeClassroom() {
+        if (classroom == null) return
+
+        if (classroomPermissions.canDelete) {
+            asklyViewModel.deleteClassroom(classroom.classroomId) {
+                navController.navigate("professorDashboard") {
+                    popUpTo("professorDashboard") { inclusive = true }
+                }
+            }
+        } else if (classroomPermissions.canLeave) {
+            asklyViewModel.leaveClassroom(classroom.classroomId) {
+                navController.navigate("studentDashboard") {
+                    popUpTo("studentDashboard") { inclusive = true }
+                }
+            }
+        }
+    }
 
     var isLoggedIn by remember { mutableStateOf(authViewModel.isLogin()) }
     var userEmail by remember { mutableStateOf(authViewModel.getLoginUser()) }
@@ -193,8 +216,10 @@ fun SettingsScreen (
                         Spacer(modifier = Modifier.height(14.dp))
                         CustomChoiceSwitch2(
                             items = listOf("System", "Light", "Dark"),
-                            selectedIndex = selectedIndexTheme,
-                            onItemSelected = { selectedIndexTheme = it },
+                            selectedIndex = settings.themeIndex,
+                            onItemSelected = {
+                                asklyViewModel.updateSettings(settings.copy(themeIndex = it))
+                            },
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         HorizontalDivider(
@@ -244,8 +269,10 @@ fun SettingsScreen (
                         Spacer(modifier = Modifier.height(14.dp))
                         CustomChoiceSwitch2(
                             items = listOf("Small", "Default", "Large"),
-                            selectedIndex = selectedIndexText,
-                            onItemSelected = { selectedIndexText = it },
+                            selectedIndex = settings.textSizeIndex,
+                            onItemSelected = {
+                                asklyViewModel.updateSettings(settings.copy(textSizeIndex = it))
+                            },
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Card (
@@ -326,81 +353,12 @@ fun SettingsScreen (
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         CustomChoiceSwitch2(
-                            items = listOf("Top", "Newest", "Oldest"),
-                            selectedIndex = selectedIndexSort,
-                            onItemSelected = { selectedIndexSort = it },
+                            items = SettingsModel.SORT_OPTIONS,
+                            selectedIndex = settings.sortIndex,
+                            onItemSelected = {
+                                asklyViewModel.updateSettings(settings.copy(sortIndex = it))
+                            },
                         )
-                        Spacer(modifier = Modifier.height(18.dp))
-                        HorizontalDivider(
-                            thickness = 1.dp,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        Spacer(modifier = Modifier.height(18.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                SettingsIcon(icon = Icons.Outlined.VerifiedUser, description = "Spam")
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = "Spam threshold",
-                                        style = LocalAsklyTypography.current.footnote,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "Max per student every 10min",
-                                        style = LocalAsklyTypography.current.caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp,
-                                        vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                                ) {
-                                    Text(
-                                        text = "−",
-                                        style = LocalAsklyTypography.current.label,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.clickable(
-                                            enabled = count > 0,
-                                            interactionSource = remember {
-                                                MutableInteractionSource()
-                                            },
-                                            indication = null
-                                        ) { count-- }
-                                    )
-                                    Text(
-                                        text = count.toString(),
-                                        style = LocalAsklyTypography.current.label,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = "+",
-                                        style = LocalAsklyTypography.current.label,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.clickable(
-                                            interactionSource = remember {
-                                                MutableInteractionSource()
-                                            },
-                                            indication = null
-                                        ) { count++ }
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
                 Spacer( modifier = Modifier.height(32.dp))
@@ -459,8 +417,10 @@ fun SettingsScreen (
                                 }
                             }
                             CustomChoiceSwitch3(
-                                checked = selectedIndexSingle,
-                                onCheckedChange = { selectedIndexSingle = it }
+                                checked = settings.confirmSingle,
+                                onCheckedChange = {
+                                    asklyViewModel.updateSettings(settings.copy(confirmSingle = it))
+                                }
                             )
                         }
                         Spacer(modifier = Modifier.height(18.dp))
@@ -495,8 +455,12 @@ fun SettingsScreen (
                                 }
                             }
                             CustomChoiceSwitch3(
-                                checked = selectedIndexMultiple,
-                                onCheckedChange = { selectedIndexMultiple = it }
+                                checked = settings.confirmMultiple,
+                                onCheckedChange = {
+                                    asklyViewModel.updateSettings(
+                                        settings.copy(confirmMultiple = it)
+                                    )
+                                }
                             )
                         }
                         Spacer(modifier = Modifier.height(18.dp))
@@ -531,13 +495,111 @@ fun SettingsScreen (
                                 }
                             }
                             CustomChoiceSwitch3(
-                                checked = selectedIndexClassrooms,
-                                onCheckedChange = { selectedIndexClassrooms = it }
+                                checked = settings.confirmClassrooms,
+                                onCheckedChange = {
+                                    asklyViewModel.updateSettings(
+                                        settings.copy(confirmClassrooms = it))
+                                }
                             )
                         }
                     }
                 }
                 Spacer( modifier = Modifier.height(32.dp))
+
+                // Classroom section
+                if (classroomPermissions.canDelete || classroomPermissions.canLeave) {
+                    Text(
+                        text = "CLASSROOM",
+                        style = LocalAsklyTypography.current.micro,
+                        letterSpacing = 2.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Card (
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        shape = RoundedCornerShape(22.dp),
+                        border = BorderStroke(1.dp,
+                            MaterialTheme.colorScheme.outline.copy(
+                                alpha = 0.2f
+                            )),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 1.dp
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(18.dp)
+                                .fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    SettingsIcon(
+                                        icon = if (classroomPermissions.canDelete)
+                                            Icons.Outlined.Delete
+                                        else Icons.AutoMirrored.Outlined.ExitToApp,
+                                        description = if (classroomPermissions.canDelete)
+                                            "Delete classroom"
+                                        else "Leave classroom"
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = classroom?.classroomName ?: "",
+                                            style = LocalAsklyTypography.current.footnote,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            overflow = TextOverflow.Ellipsis,
+                                            maxLines = 1
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = if (classroomPermissions.canDelete)
+                                                "Students lose access to it"
+                                            else "You can rejoin with the code",
+                                            style = LocalAsklyTypography.current.caption,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            overflow = TextOverflow.Ellipsis,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Button(
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError
+                                    ),
+                                    onClick = {
+                                        if (settings.confirmClassrooms) {
+                                            showClassroomSheet = true
+                                        } else {
+                                            removeClassroom()
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    modifier = Modifier.height(36.dp)
+                                ) {
+                                    Text(
+                                        text = if (classroomPermissions.canDelete) "Delete"
+                                        else "Leave",
+                                        style = LocalAsklyTypography.current.statLabel,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Spacer( modifier = Modifier.height(32.dp))
+                }
 
                 // Account section
                 Text(
@@ -591,9 +653,7 @@ fun SettingsScreen (
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = if (isLoggedIn) (userEmail ?:
-                                                "Only needed to create classrooms")
-                                            else "Only needed to create classrooms",
+                                        text = "Only needed to create classrooms",
                                         style = LocalAsklyTypography.current.caption,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         overflow = TextOverflow.Ellipsis,
@@ -621,7 +681,6 @@ fun SettingsScreen (
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                                 modifier = Modifier
                                     .height(36.dp)
-//                                    .align(Alignment.CenterHorizontally)
                             ) {
                                 Text(
                                     text = if (isLoggedIn) "Log out" else "Sign in",
@@ -629,13 +688,24 @@ fun SettingsScreen (
                                 )
                             }
                         }
-//                        Spacer(modifier = Modifier.height(16.dp))
-
                     }
                 }
                 Spacer( modifier = Modifier.height(52.dp))
             }
             Spacer( modifier = Modifier.height(20.dp))
         }
+    }
+
+    if (showClassroomSheet) {
+        ConfirmSheet(
+            title = if (classroomPermissions.canDelete) "Delete this classroom?"
+            else "Leave this classroom?",
+            message = if (classroomPermissions.canDelete)
+                "Students will no longer be able to open it."
+            else "You can rejoin anytime with the join code.",
+            confirmLabel = if (classroomPermissions.canDelete) "Delete" else "Leave",
+            onConfirm = { removeClassroom() },
+            onDismiss = { showClassroomSheet = false }
+        )
     }
 }

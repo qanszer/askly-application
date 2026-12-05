@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
+import com.example.askly.data.viewmodel.AuthViewModel
 import com.example.askly.ui.theme.AsklyDimensions
 import com.example.askly.ui.theme.ClassroomIcon
 import com.example.askly.ui.theme.LetterIcon
@@ -54,13 +55,16 @@ import com.example.askly.ui.theme.LocalAsklyTypography
 @Composable
 fun CreateClassroomScreen (
     navController: NavController,
-    asklyViewModel: AsklyViewModel
+    asklyViewModel: AsklyViewModel,
+    authViewModel: AuthViewModel
 ) {
     val context = LocalContext.current
     val dimensions = AsklyDimensions.current
 
     var classroomName by remember { mutableStateOf("") }
-    var professorName by remember { mutableStateOf("") }
+    var professorName by remember {
+        mutableStateOf(authViewModel.getLoginUsername() ?: "")
+    }
     var joinCode by remember { mutableStateOf(asklyViewModel.generateJoinCode()) }
 
     val maxCharacters = 40

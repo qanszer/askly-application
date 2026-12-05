@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.askly.data.viewmodel.AsklyViewModel
 import com.example.askly.ui.theme.AsklyDimensions
+import com.example.askly.ui.theme.ConfirmSheet
 import com.example.askly.ui.theme.LocalAsklyTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +82,10 @@ fun StudentEditScreen(
     val progress = question.length / maxCharacters.toFloat()
 
     val originalText = questionData?.questionText ?: ""
+
+    val settings = asklyViewModel.settings.value
+    var showDeleteSheet by remember { mutableStateOf(false) }
+    var showSaveSheet by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -247,7 +252,12 @@ fun StudentEditScreen(
                                 ) {
                                     IconButton(
                                         onClick = {
-                                            asklyViewModel.deleteQuestion(id)
+                                            if (settings.confirmSingle) {
+                                                showDeleteSheet = true
+                                            } else {
+                                                asklyViewModel.deleteQuestion(id)
+                                                navController.popBackStack()
+                                            }
                                         },
                                         modifier = Modifier.size(24.dp)
                                     ) {
@@ -348,11 +358,15 @@ fun StudentEditScreen(
                     ),
                     modifier = Modifier.weight(1.6f),
                     onClick = {
-                        asklyViewModel.updateQuestion(
-                            id,
-                            question
-                        )
-                        navController.popBackStack()
+                        if (settings.confirmSingle) {
+                            showSaveSheet = true
+                        } else {
+                            asklyViewModel.updateQuestion(
+                                id,
+                                question
+                            )
+                            navController.popBackStack()
+                        }
                     }
                 ) {
                     Text(
@@ -364,5 +378,34 @@ fun StudentEditScreen(
             }
             Spacer(modifier = Modifier.height(20.dp))
         }
+    }
+
+    if (showDeleteSheet) {
+        ConfirmSheet(
+            title = "Delete this question?",
+            message = "It moves to the archive, where you can restore it if needed.",
+            confirmLabel = "Delete",
+            onConfirm = {
+                asklyViewModel.deleteQuestion(id)
+                navController.popBackStack()
+            },
+            onDismiss = { showDeleteSheet = false }
+        )
+    }
+
+    if (showSaveSheet) {
+        ConfirmSheet(
+            title = "Save changes?",
+            message = "Your question will be updated for everyone in the class.",
+            confirmLabel = "Save",
+            onConfirm = {
+                asklyViewModel.updateQuestion(
+                    id,
+                    question
+                )
+                navController.popBackStack()
+            },
+            onDismiss = { showSaveSheet = false }
+        )
     }
 }
