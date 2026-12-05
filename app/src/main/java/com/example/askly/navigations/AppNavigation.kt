@@ -34,6 +34,7 @@ import com.example.askly.screens.StudentDashboardScreen
 import com.example.askly.screens.StudentEditScreen
 import com.example.askly.ui.theme.AsklyTheme
 import com.example.askly.ui.theme.FontSizeSetting
+import com.example.askly.ui.theme.ThemeSetting
 
 @Composable
 fun AppNavigation () {
@@ -109,7 +110,7 @@ fun AppNavigation () {
                     ProfessorDashboardScreen(navrouting, asklyViewModel, authViewModel)
                 }
                 composable("professorCreate") {
-                    CreateClassroomScreen(navrouting, asklyViewModel)
+                    CreateClassroomScreen(navrouting, asklyViewModel, authViewModel)
                 }
                 composable("professorClass") {
                     ProfessorClassScreen(navrouting, asklyViewModel)
