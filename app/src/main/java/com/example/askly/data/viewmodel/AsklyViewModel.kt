@@ -354,4 +354,10 @@ class AsklyViewModel(
             }
         }
     }
+
+    // SETTINGS ==============================================
+    fun updateSettings(settings: SettingsModel) {
+        _settings.value = settings
+        asklyRepository.saveSettings(settings)
+    }
 }
