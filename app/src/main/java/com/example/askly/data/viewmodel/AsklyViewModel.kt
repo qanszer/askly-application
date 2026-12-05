@@ -6,10 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.askly.data.ClassroomPermissions
 import com.example.askly.data.QuestionPermissions
 import com.example.askly.data.model.ClassroomModel
 import com.example.askly.data.model.QuestionModel
 import com.example.askly.data.model.RosterModel
+import com.example.askly.data.model.SettingsModel
 import com.example.askly.data.model.UpvoteModel
 import com.example.askly.data.permissionsFor
 import com.example.askly.data.repository.AsklyRepository
@@ -31,6 +33,9 @@ class AsklyViewModel(
 
     private val _currentUid = mutableStateOf<String?>(authRepository.currentUid())
     val currentUid: State<String?> = _currentUid
+
+    private val _settings = mutableStateOf(asklyRepository.getSettings())
+    val settings: State<SettingsModel> = _settings
 
     var selectedClassroomId by mutableStateOf("")
 
@@ -128,7 +133,7 @@ class AsklyViewModel(
     val ownedClassrooms: List<ClassroomModel>
         get() {
             val uid = currentUid.value
-            return _classrooms.value.filter { it.ownerId == uid }
+            return _classrooms.value.filter { it.ownerId == uid && !it.isDeleted }
         }
 
     val joinedClassrooms: List<ClassroomModel>
@@ -137,7 +142,14 @@ class AsklyViewModel(
             val joinedIds = _rosters.value
                 .filter { it.userId == uid }
                 .map { it.classroomId }
-            return _classrooms.value.filter { joinedIds.contains(it.classroomId) }
+            return _classrooms.value.filter {
+                joinedIds.contains(it.classroomId) && !it.isDeleted
+            }
+        }
+
+    val selectedClassroom: ClassroomModel?
+        get() = _classrooms.value.find {
+            it.classroomId == selectedClassroomId && !it.isDeleted
         }
 
     fun isClassroomOwner(classroomId: String): Boolean {
@@ -151,6 +163,16 @@ class AsklyViewModel(
         return question.permissionsFor(
             uid = currentUid.value,
             isClassroomOwner = isClassroomOwner(question.classroomId)
+        )
+    }
+
+    fun permissionsOf(classroom: ClassroomModel): ClassroomPermissions {
+        val uid = currentUid.value
+        return classroom.permissionsFor(
+            uid = uid,
+            isStudent = _rosters.value.any {
+                it.userId == uid && it.classroomId == classroom.classroomId
+            }
         )
     }
 
@@ -200,10 +222,13 @@ class AsklyViewModel(
             val classroom = if (uid != null)
                 asklyRepository.findClassroomByCode(code.trim().uppercase()) else null
 
-            if (uid != null && classroom != null) {
+            if (uid != null && classroom != null && !classroom.isDeleted) {
                 try {
                     asklyRepository.rosterAdd(
-                        RosterModel(userId = uid, classroomId = classroom.classroomId)
+                        RosterModel(
+                            userId = uid,
+                            classroomId = classroom.classroomId
+                        )
                     )
                     selectedClassroomId = classroom.classroomId
                     onResult(true)
@@ -212,6 +237,56 @@ class AsklyViewModel(
                     onResult(false)
                 }
             } else onResult(false)
+        }
+    }
+
+    fun deleteClassroom(
+        classroomId: String,
+        onDone: () -> Unit
+    ) {
+        viewModelScope.launch {
+            val uid = currentUid.value
+            val classroom = _classrooms.value.find {
+                it.classroomId == classroomId
+            }
+
+            if (uid != null && classroom != null) {
+                if (permissionsOf(classroom).canDelete) {
+                    try {
+                        asklyRepository.classroomRemove(classroom, uid)
+                        onDone()
+                        selectedClassroomId = ""
+                    } catch (e: Exception) {
+                        println("Delete failed: ${e.message}")
+                    }
+                }
+            }
+        }
+    }
+
+    fun leaveClassroom(
+        classroomId: String,
+        onDone: () -> Unit
+    ) {
+        viewModelScope.launch {
+            val uid = currentUid.value
+            val classroom = _classrooms.value.find {
+                it.classroomId == classroomId
+            }
+
+            if (uid != null && classroom != null) {
+                if (permissionsOf(classroom).canLeave) {
+                    try {
+                        asklyRepository.rosterRemove(
+                            RosterModel(userId = uid, classroomId = classroomId)
+                        )
+                        onDone()
+                        selectedClassroomId = ""
+                    } catch (e: Exception) {
+                        println("Leave failed: ${e.message}")
+                    }
+                }
+            }
         }
     }
 
